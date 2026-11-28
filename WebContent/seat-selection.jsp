@@ -94,7 +94,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EasyBus - 22-Seat VIP Coach Selection</title>
-    <link rel="stylesheet" href="assets/css/easybus.css">
+    <link rel="stylesheet" href="assets/css/easybus.css?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <script src="assets/js/record-action.js" defer></script>
 </head>
@@ -156,7 +156,7 @@
         <% } %>
 
         <!-- MAIN 2-COLUMN WORKSPACE: CABIN PHOTO + 2+1 SEAT GRID -->
-        <div class="grid grid-cols-1 seat-workspace-grid gap-6 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-2 seat-workspace-grid gap-6 items-start">
 
             <!-- LEFT: LOCKED 1:1 CABIN PHOTO STAGE WITH ALL 22 SEAT PINS -->
             <div class="space-y-3">
@@ -301,33 +301,31 @@
                         </div>
                     </fieldset>
 
-                    <div class="space-y-3 pt-2 border-t border-white/10">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label for="paxSelect" class="block text-xs font-semibold text-gray-300 mb-1">Passengers</label>
-                                <select id="paxSelect" name="pax" class="dark-input select-dark w-full px-3 py-2 rounded-xl text-sm">
-                                    <% for (int p = 1; p <= 5; p++) { %>
-                                        <option value="<%= p %>" <%= p == paxCount ? "selected" : "" %>><%= p %> <%= p == 1 ? "Passenger" : "Passengers" %></option>
-                                    <% } %>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label for="paymentMethod" class="block text-xs font-semibold text-gray-300 mb-1">Payment Method</label>
-                                <select id="paymentMethod" name="paymentMethod" class="dark-input select-dark w-full px-3 py-2 rounded-xl text-sm">
-                                    <option value="FPX Online Banking">FPX Online Banking (Instant)</option>
-                                    <option value="Credit / Debit Card">Credit / Debit Card (Instant)</option>
-                                    <option value="Touch 'n Go eWallet">Touch 'n Go eWallet (Instant)</option>
-                                    <option value="Cash on Board">Cash on Board (Pending)</option>
-                                </select>
-                            </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end pt-2 border-t border-white/10">
+                        <div>
+                            <label for="paxSelect" class="block text-xs font-semibold text-gray-300 mb-1">Passengers</label>
+                            <select id="paxSelect" name="pax" class="dark-input select-dark w-full px-3 py-2 rounded-xl text-sm bg-slate-800 border border-slate-600 text-white">
+                                <% for (int p = 1; p <= 5; p++) { %>
+                                    <option value="<%= p %>" <%= p == paxCount ? "selected" : "" %>><%= p %> <%= p == 1 ? "Passenger" : "Passengers" %></option>
+                                <% } %>
+                            </select>
                         </div>
 
                         <div>
+                            <label for="paymentMethod" class="block text-xs font-semibold text-gray-300 mb-1">Payment Method</label>
+                            <select id="paymentMethod" name="paymentMethod" class="dark-input select-dark w-full px-3 py-2 rounded-xl text-sm bg-slate-800 border border-slate-600 text-white">
+                                <option value="FPX Online Banking">FPX Online Banking (Instant)</option>
+                                <option value="Credit / Debit Card">Credit / Debit Card (Instant)</option>
+                                <option value="Touch 'n Go eWallet">Touch 'n Go eWallet (Instant)</option>
+                                <option value="Cash on Board">Cash on Board (Pending)</option>
+                            </select>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
                             <% if (!tripAvailable) { %>
-                                <p class="text-xs font-bold text-red-400 text-center"><%= tripExpired ? "Trip has already departed." : ("Trip is " + HtmlUtil.esc(trip.getTripStatus()) + " / Sold Out.") %></p>
+                                <p class="text-xs font-bold text-red-400"><%= tripExpired ? "Trip has already departed." : ("Trip is " + HtmlUtil.esc(trip.getTripStatus()) + " / Sold Out.") %></p>
                             <% } else if (requiresLogin) { %>
-                                <a href="index.jsp?auth=login&error=authRequired" class="block w-full text-center bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2.5 rounded-xl font-bold shadow-lg shadow-amber-500/25">
+                                <a href="index.jsp?auth=login&error=authRequired" class="w-full text-center bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2.5 rounded-xl font-bold shadow-lg shadow-amber-500/25">
                                     Sign In to Confirm
                                 </a>
                             <% } else { %>

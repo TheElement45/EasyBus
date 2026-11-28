@@ -6,7 +6,7 @@
     String activeNav = (String) request.getAttribute("activeNav");
     if (activeNav == null) activeNav = "";
 %>
-<header class="border-b border-white/10 bg-slate-900/70 backdrop-blur-md no-print">
+<header class="shrink-0 border-b border-white/10 bg-slate-900/70 backdrop-blur-md no-print">
     <nav aria-label="Passenger navigation" class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-4">
         <a href="index.jsp" class="inline-flex items-center gap-2 text-xl font-extrabold text-white tracking-tight">
             <i class="fa-solid fa-bus-simple text-2xl text-amber-400"></i>

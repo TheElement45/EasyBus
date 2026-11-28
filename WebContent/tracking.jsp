@@ -6,7 +6,7 @@
     @SuppressWarnings("unchecked")
     Map<String, String> selectedTrip = (Map<String, String>) request.getAttribute("selectedTrip");
 
-    if (tripOptions == null || selectedTrip == null) {
+    if (tripOptions == null) {
         String tripParam = "";
         try {
             int parsed = Integer.parseInt(request.getParameter("tripId"));
@@ -19,31 +19,9 @@
 
     Admin loggedAdmin = (Admin) session.getAttribute("loggedAdmin");
     String dbWarning = (String) request.getAttribute("dbWarning");
-
-    String depCity = selectedTrip.get("depCity");
-    String arrCity = selectedTrip.get("arrCity");
-    String busNum = selectedTrip.get("busNumber");
-    String driverName = selectedTrip.get("driverName");
-    String driverPhone = selectedTrip.get("driverPhone");
-    String depTimeDisplay = HtmlUtil.formatTime(selectedTrip.get("depTime"));
-    String arrTimeDisplay = HtmlUtil.formatTime(selectedTrip.get("arrTime"));
-    String estTimeDisplay = selectedTrip.get("estTime");
-    String tripDate = selectedTrip.get("tripDate");
-    String rawStatus = selectedTrip.get("status");
-    String liveStatusLabel = selectedTrip.get("liveStatusLabel");
-    String badgeClass = selectedTrip.get("badgeClass");
-    String statusTextClass = selectedTrip.get("statusTextClass");
-    String speedDisplay = selectedTrip.get("speedDisplay");
-    String highwaySub = selectedTrip.get("highwaySub");
-    String checkpointCity = selectedTrip.get("checkpointCity");
-    String transitHeadline = selectedTrip.get("transitHeadline");
-    boolean showLivePulse = "true".equals(selectedTrip.get("showLivePulse"));
-    String markerPos = selectedTrip.get("markerPos");
-    if (markerPos == null || markerPos.isEmpty()) markerPos = "mid";
-    boolean canSeeDriverPhone = (loggedAdmin != null) || "true".equals(selectedTrip.get("isBookedByUser"));
-    int busCx = "start".equals(markerPos) ? 98 : ("end".equals(markerPos) ? 422 : 270);
-    int busCy = "start".equals(markerPos) ? 70 : ("end".equals(markerPos) ? 270 : 178);
-    String markerFill = showLivePulse ? "#f59e0b" : ("Cancelled".equalsIgnoreCase(liveStatusLabel) ? "#ef4444" : ("Completed".equalsIgnoreCase(liveStatusLabel) ? "#10b981" : "#60a5fa"));
+    String trackingNotice = (String) request.getAttribute("trackingNotice");
+    String lastUpdated = (String) request.getAttribute("lastUpdated");
+    if (lastUpdated == null || lastUpdated.isEmpty()) lastUpdated = "-";
 %>
 <!DOCTYPE html>
 <html lang="en" class="page-tracking">
@@ -53,7 +31,10 @@
     <title>EasyBus - Fleet Tracking</title>
     <link rel="stylesheet" href="assets/css/easybus.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+    <script src="assets/js/tracking-map.js" defer></script>
 </head>
 <body class="flex flex-col min-h-screen md:h-screen bg-slate-900 text-slate-100">
 
@@ -69,11 +50,103 @@
         <jsp:include page="/includes/passenger-nav.jsp" />
     <% } %>
 
+    <% if (tripOptions.isEmpty() || selectedTrip == null) { %>
+        <main class="flex-1 flex items-center justify-center p-6 bg-slate-950">
+            <div class="w-full max-w-md bg-slate-900/90 border border-slate-700 rounded-2xl p-8 text-center shadow-2xl space-y-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto text-xl">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+                <h1 class="text-lg font-extrabold text-white">No Trips Available to Track</h1>
+                <p class="text-sm text-slate-300">No bus trips are currently scheduled in the system for live tracking.</p>
+                <% if (dbWarning != null) { %>
+                    <p class="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-xs text-amber-200"><%= HtmlUtil.esc(dbWarning) %></p>
+                <% } %>
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <% if (loggedAdmin != null) { %>
+                        <a href="ScheduleServlet?view=add" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">Add New Schedule</a>
+                        <a href="ScheduleServlet" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs transition">Manage Schedules</a>
+                    <% } else { %>
+                        <a href="ScheduleServlet?view=passenger" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">Browse Schedules</a>
+                        <a href="index.jsp" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs transition">Back to Home</a>
+                    <% } %>
+                </div>
+            </div>
+        </main>
+    <% } else {
+        String tripId = selectedTrip.get("tripId");
+        String depCity = selectedTrip.get("depCity");
+        String arrCity = selectedTrip.get("arrCity");
+        String busNum = selectedTrip.get("busNumber");
+        String driverName = selectedTrip.get("driverName");
+        String driverPhone = selectedTrip.get("driverPhone");
+        if (driverPhone == null) driverPhone = "";
+        String depTimeDisplay = HtmlUtil.formatTime(selectedTrip.get("depTime"));
+        String arrTimeDisplay = HtmlUtil.formatTime(selectedTrip.get("arrTime"));
+        String estTimeDisplay = selectedTrip.get("estTime");
+        String tripDate = selectedTrip.get("tripDate");
+        String liveStatusLabel = selectedTrip.get("liveStatusLabel");
+        String scheduleStatusDisplay = selectedTrip.get("scheduleStatusDisplay");
+        String badgeClass = selectedTrip.get("badgeClass");
+        String statusTextClass = selectedTrip.get("statusTextClass");
+        String pulseColorClass = selectedTrip.get("pulseColorClass");
+        if (pulseColorClass == null || pulseColorClass.isEmpty()) pulseColorClass = "bg-emerald-400";
+        String markerFill = selectedTrip.get("markerFill");
+        String progressBarColor = selectedTrip.get("progressBarColor");
+        String speedDisplay = selectedTrip.get("speedDisplay");
+        String highwaySub = selectedTrip.get("highwaySub");
+        String midCheckpoint = selectedTrip.get("midCheckpoint");
+        String checkpointCity = selectedTrip.get("checkpointCity");
+        String transitHeadline = selectedTrip.get("transitHeadline");
+        String milestoneSubtext = selectedTrip.get("milestoneSubtext");
+        String arrivalHeadline = selectedTrip.get("arrivalHeadline");
+        String arrivalSubtext = selectedTrip.get("arrivalSubtext");
+        String locationSummary = selectedTrip.get("locationSummary");
+        boolean showLivePulse = "true".equals(selectedTrip.get("showLivePulse"));
+        String markerPos = selectedTrip.get("markerPos");
+        if (markerPos == null || markerPos.isEmpty()) markerPos = "mid";
+        int progressPct = 0;
+        try {
+            progressPct = Integer.parseInt(selectedTrip.get("progressPct"));
+        } catch (Exception ignored) {
+        }
+        boolean canSeeDriverPhone = (loggedAdmin != null) || "true".equals(selectedTrip.get("isBookedByUser"));
+        boolean isCancelled = "Cancelled".equalsIgnoreCase(liveStatusLabel);
+        boolean isCompleted = "Completed".equalsIgnoreCase(liveStatusLabel);
+        boolean isDelayed = "Delayed".equalsIgnoreCase(liveStatusLabel);
+
+        String fullPath = selectedTrip.get("fullPath");
+        String travelledPath = selectedTrip.get("travelledPath");
+        String remainingPath = selectedTrip.get("remainingPath");
+        String busCx = selectedTrip.get("busCx");
+        String busCy = selectedTrip.get("busCy");
+        String originX = selectedTrip.get("originX");
+        String originY = selectedTrip.get("originY");
+        String midX = selectedTrip.get("midX");
+        String midY = selectedTrip.get("midY");
+        String destX = selectedTrip.get("destX");
+        String destY = selectedTrip.get("destY");
+        String originLabelY = selectedTrip.get("originLabelY");
+        String originTimeY = selectedTrip.get("originTimeY");
+        String destLabelY = selectedTrip.get("destLabelY");
+        String destTimeY = selectedTrip.get("destTimeY");
+        String midLabelX = selectedTrip.get("midLabelX");
+        String midLabelY = selectedTrip.get("midLabelY");
+        String midLabelAnchor = selectedTrip.get("midLabelAnchor");
+        String hasGeoRoute = selectedTrip.get("hasGeoRoute");
+        String geoWaypoints = selectedTrip.get("geoWaypoints");
+        String geoMidIndex = selectedTrip.get("geoMidIndex");
+        if (hasGeoRoute == null) hasGeoRoute = "false";
+        if (geoWaypoints == null) geoWaypoints = "";
+        if (geoMidIndex == null) geoMidIndex = "-1";
+        String travelledStroke = isDelayed ? "#f59e0b" : "#10b981";
+        String remainingStroke = isCancelled ? "#475569" : "#60a5fa";
+        String progressLabel = isCancelled ? "Cancelled" : (isCompleted ? "100% Arrived" : (progressPct == 0 ? "Scheduled" : progressPct + "%"));
+    %>
     <!-- MAIN TRACKING AREA -->
     <main class="flex flex-col md:flex-row flex-1 md:overflow-hidden relative">
 
         <!-- LEFT SIDEBAR -->
-        <aside class="w-full md:w-[360px] bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 overflow-y-auto no-scrollbar z-10">
+        <aside class="w-full md:w-[360px] bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 overflow-y-auto tracking-sidebar-scroll z-10">
 
             <div class="p-4 border-b border-slate-800 bg-slate-950/60">
                 <form action="ScheduleServlet" method="get" class="space-y-1.5">
@@ -82,34 +155,45 @@
                     <div class="flex gap-2">
                         <select id="tripIdSelect" name="tripId" onchange="this.form.submit()" class="dark-input select-dark w-full px-3 py-2 rounded-lg text-xs text-white bg-slate-800 border border-slate-700">
                             <% for (Map<String, String> opt : tripOptions) {
-                                boolean isSel = selectedTrip.get("tripId").equals(opt.get("tripId"));
+                                boolean isSel = tripId.equals(opt.get("tripId"));
                                 boolean isMine = "true".equals(opt.get("isBookedByUser"));
                             %>
                                 <option value="<%= HtmlUtil.esc(opt.get("tripId")) %>" <%= isSel ? "selected" : "" %>>
-                                    <%= isMine ? "[My Booking] " : "" %>#<%= HtmlUtil.esc(opt.get("tripId")) %> &middot; <%= HtmlUtil.esc(opt.get("depCity")) %> → <%= HtmlUtil.esc(opt.get("arrCity")) %> (<%= HtmlUtil.esc(opt.get("busNumber")) %>)
+                                    <%= isMine ? "[My] " : "" %>#<%= HtmlUtil.esc(opt.get("tripId")) %> &middot; <%= HtmlUtil.esc(opt.get("depCity")) %> &rarr; <%= HtmlUtil.esc(opt.get("arrCity")) %> &middot; <%= HtmlUtil.esc(opt.get("tripDate")) %> (<%= HtmlUtil.esc(opt.get("busNumber")) %>)
                                 </option>
                             <% } %>
                         </select>
-                        <button type="submit" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">View</button>
+                        <noscript>
+                            <button type="submit" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">View</button>
+                        </noscript>
                     </div>
                 </form>
+                <% if (trackingNotice != null) { %>
+                    <p class="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] text-amber-200"><%= HtmlUtil.esc(trackingNotice) %></p>
+                <% } %>
                 <% if (dbWarning != null) { %>
                     <p class="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] text-amber-200"><%= HtmlUtil.esc(dbWarning) %></p>
                 <% } %>
             </div>
 
             <div class="p-5 border-b border-slate-800 bg-slate-950/50">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs text-slate-400 font-semibold uppercase">Trip #<%= HtmlUtil.esc(selectedTrip.get("tripId")) %> &middot; <%= HtmlUtil.esc(tripDate) %></span>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="text-xs text-slate-400 font-semibold uppercase">Trip #<%= HtmlUtil.esc(tripId) %> &middot; <%= HtmlUtil.esc(tripDate) %></span>
                     <span id="trackingTripStatusBadge" class="px-2.5 py-0.5 <%= badgeClass %> border text-xs font-bold rounded-full flex items-center gap-1.5">
                         <% if (showLivePulse) { %>
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span class="w-1.5 h-1.5 rounded-full <%= pulseColorClass %> animate-ping"></span>
                         <% } %>
                         <span id="trackingStatusText"><%= HtmlUtil.esc(liveStatusLabel) %></span>
                     </span>
                 </div>
                 <h1 id="trackingRouteHeader" class="text-sm font-bold text-white"><%= HtmlUtil.esc(depCity) %> &rarr; <%= HtmlUtil.esc(arrCity) %></h1>
-                <p id="trackingRouteSub" class="text-xs text-slate-400 mt-0.5"><%= HtmlUtil.esc(highwaySub) %></p>
+                <div class="flex items-center justify-between gap-2 mt-1">
+                    <p id="trackingRouteSub" class="text-xs text-slate-400"><%= HtmlUtil.esc(highwaySub) %></p>
+                    <a href="ScheduleServlet?view=tracking&tripId=<%= HtmlUtil.esc(tripId) %>" class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400 hover:text-amber-300 shrink-0 transition" title="Refresh tracking status">
+                        <i class="fa-solid fa-rotate-right text-[10px]"></i>
+                        <span><%= HtmlUtil.esc(lastUpdated) %></span>
+                    </a>
+                </div>
             </div>
 
             <!-- ASSIGNED DRIVER DETAILS -->
@@ -129,12 +213,16 @@
                     </div>
                     <div class="flex justify-between items-center text-xs">
                         <span class="text-slate-400">Schedule Status:</span>
-                        <span id="trackingTripStatus" class="<%= statusTextClass %> font-bold"><%= HtmlUtil.esc(rawStatus) %> (<%= HtmlUtil.esc(liveStatusLabel) %>)</span>
+                        <span id="trackingTripStatus" class="<%= statusTextClass %> font-bold"><%= HtmlUtil.esc(scheduleStatusDisplay) %></span>
                     </div>
                     <div class="flex justify-between items-center text-xs pt-1 border-t border-slate-700/60">
                         <span class="text-slate-400">Contact:</span>
                         <% if (canSeeDriverPhone) { %>
-                            <a id="trackingDriverPhone" href="tel:<%= HtmlUtil.esc(driverPhone.replaceAll("[^0-9+]", "")) %>" class="text-amber-400 font-mono hover:underline"><%= HtmlUtil.esc(driverPhone) %></a>
+                            <% if (!driverPhone.isEmpty()) { %>
+                                <a id="trackingDriverPhone" href="tel:<%= HtmlUtil.esc(driverPhone.replaceAll("[^0-9+]", "")) %>" class="text-amber-400 font-mono hover:underline"><%= HtmlUtil.esc(driverPhone) %></a>
+                            <% } else { %>
+                                <span id="trackingDriverPhone" class="text-slate-400">Not provided</span>
+                            <% } %>
                         <% } else { %>
                             <span id="trackingDriverPhone" class="text-slate-400">Available to booked passengers</span>
                         <% } %>
@@ -143,10 +231,10 @@
 
                 <% if (loggedAdmin != null) { %>
                     <div class="flex items-center gap-2 mt-3">
-                        <a href="ScheduleServlet?view=edit&tripId=<%= HtmlUtil.esc(selectedTrip.get("tripId")) %>" class="flex-1 text-center px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+                        <a href="ScheduleServlet?view=edit&tripId=<%= HtmlUtil.esc(tripId) %>" class="flex-1 text-center px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
                             <i class="fa-regular fa-pen-to-square mr-1"></i>Edit Schedule
                         </a>
-                        <a href="BookingServlet?view=manage&tripId=<%= HtmlUtil.esc(selectedTrip.get("tripId")) %>" class="flex-1 text-center px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs transition">
+                        <a href="BookingServlet?view=manage&tripId=<%= HtmlUtil.esc(tripId) %>" class="flex-1 text-center px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs transition">
                             <i class="fa-solid fa-clipboard-list mr-1 text-amber-400"></i>Trip Manifest
                         </a>
                     </div>
@@ -162,7 +250,7 @@
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
                         <span class="text-[10px] text-slate-400 font-bold uppercase block">Speed</span>
-                        <span id="trackingLiveSpeed" class="text-xl font-extrabold text-amber-400 font-mono mt-1 block"><%= HtmlUtil.esc(speedDisplay) %> <span class="text-[10px] font-normal text-slate-400">km/h</span></span>
+                        <span id="trackingLiveSpeed" class="text-base font-extrabold text-amber-400 font-mono mt-1 block"><%= HtmlUtil.esc(speedDisplay) %> <span class="text-[10px] font-normal text-slate-400">km/h</span></span>
                     </div>
 
                     <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
@@ -172,7 +260,7 @@
 
                     <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
                         <span class="text-[10px] text-slate-400 font-bold uppercase block">Duration</span>
-                        <span id="trackingDistance" class="text-sm font-extrabold text-blue-400 font-mono mt-1.5 block"><%= HtmlUtil.esc(estTimeDisplay) %></span>
+                        <span id="trackingDuration" class="text-base font-extrabold text-blue-400 font-mono mt-1 block"><%= HtmlUtil.esc(estTimeDisplay) %></span>
                     </div>
                 </div>
             </div>
@@ -187,102 +275,142 @@
                     <div class="absolute left-2.5 top-2 bottom-2 w-0.5 bg-slate-800"></div>
 
                     <div class="relative">
-                        <div class="absolute -left-6 top-0 w-5 h-5 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center text-[10px] font-bold">
-                            <i class="fa-solid fa-check"></i>
+                        <div class="absolute -left-6 top-0 w-5 h-5 rounded-full <%= isCancelled ? "bg-red-500 text-white" : "bg-amber-500 text-slate-950" %> flex items-center justify-center text-[10px] font-bold">
+                            <i class="fa-solid <%= isCancelled ? "fa-ban" : "fa-check" %>"></i>
                         </div>
-                        <span class="font-bold text-white block">Schedule Confirmed</span>
+                        <span class="font-bold <%= isCancelled ? "text-red-400" : "text-white" %> block"><%= isCancelled ? "Trip Cancelled" : "Schedule Confirmed" %></span>
                         <span class="text-[11px] text-slate-400"><%= HtmlUtil.esc(tripDate) %> &middot; Bus <%= HtmlUtil.esc(busNum) %></span>
                     </div>
 
                     <div class="relative">
-                        <div class="absolute -left-6 top-0 w-5 h-5 rounded-full <%= "start".equals(markerPos) ? "bg-slate-800 border border-slate-700 text-slate-400" : "bg-amber-500 text-slate-950 font-bold" %> flex items-center justify-center text-[10px]">
-                            <i class="fa-solid <%= "start".equals(markerPos) ? "fa-clock" : "fa-check" %>"></i>
+                        <div class="absolute -left-6 top-0 w-5 h-5 rounded-full <%= (isCancelled || "start".equals(markerPos)) ? "bg-slate-800 border border-slate-700 text-slate-400" : "bg-amber-500 text-slate-950 font-bold" %> flex items-center justify-center text-[10px]">
+                            <i class="fa-solid <%= isCancelled ? "fa-ban" : ("start".equals(markerPos) ? "fa-clock" : "fa-check") %>"></i>
                         </div>
-                        <span class="font-bold text-white block">Departure: <%= HtmlUtil.esc(depCity) %></span>
-                        <span class="text-[11px] text-slate-400">Scheduled <%= HtmlUtil.esc(depTimeDisplay) %></span>
+                        <span class="font-bold <%= isCancelled ? "text-slate-400" : "text-white" %> block">Departure: <%= HtmlUtil.esc(depCity) %></span>
+                        <span class="text-[11px] text-slate-400"><%= isCancelled ? "Departure cancelled (was " + HtmlUtil.esc(depTimeDisplay) + ")" : ("start".equals(markerPos) ? "Scheduled " + HtmlUtil.esc(depTimeDisplay) : "Departed " + HtmlUtil.esc(depTimeDisplay)) %></span>
                     </div>
 
                     <div class="relative">
-                        <div class="absolute -left-6 top-0 w-5 h-5 rounded-full <%= showLivePulse ? "bg-amber-400 text-slate-950 animate-pulse" : ("end".equals(markerPos) ? "bg-amber-500 text-slate-950 font-bold" : "bg-slate-800 text-amber-400 border border-slate-700") %> flex items-center justify-center text-[10px] font-bold">
-                            <i class="fa-solid <%= "end".equals(markerPos) ? "fa-check" : "fa-bus" %>"></i>
+                        <div class="absolute -left-6 top-0 w-5 h-5 rounded-full <%= isCancelled ? "bg-red-500/15 border border-red-500/40 text-red-400" : (showLivePulse ? (isDelayed ? "bg-amber-400 text-slate-950 animate-pulse" : "bg-emerald-500 text-slate-950 animate-pulse") : ("end".equals(markerPos) ? "bg-emerald-500 text-slate-950 font-bold" : "bg-slate-800 text-blue-300 border border-slate-700")) %> flex items-center justify-center text-[10px] font-bold">
+                            <i class="fa-solid <%= isCancelled ? "fa-ban" : ("end".equals(markerPos) ? "fa-check" : "fa-bus") %>"></i>
                         </div>
                         <span class="font-bold <%= statusTextClass %> block"><%= HtmlUtil.esc(transitHeadline) %></span>
-                        <span class="text-[11px] text-slate-300"><%= HtmlUtil.esc(highwaySub) %> at <%= HtmlUtil.esc(speedDisplay) %> km/h</span>
+                        <span class="text-[11px] text-slate-300"><%= HtmlUtil.esc(milestoneSubtext) %></span>
                     </div>
 
                     <div class="relative">
-                        <div class="absolute -left-6 top-0 w-5 h-5 rounded-full <%= "end".equals(markerPos) ? "bg-emerald-500 text-slate-950 font-bold" : "bg-slate-800 border border-slate-700 text-slate-400" %> flex items-center justify-center text-[10px]">
-                            <i class="fa-solid <%= "end".equals(markerPos) ? "fa-check" : "fa-flag-checkered" %>"></i>
+                        <div class="absolute -left-6 top-0 w-5 h-5 rounded-full <%= isCancelled ? "bg-slate-800 border border-red-500/40 text-red-400" : ("end".equals(markerPos) ? "bg-emerald-500 text-slate-950 font-bold" : "bg-slate-800 border border-slate-700 text-slate-400") %> flex items-center justify-center text-[10px]">
+                            <i class="fa-solid <%= isCancelled ? "fa-ban" : ("end".equals(markerPos) ? "fa-check" : "fa-flag-checkered") %>"></i>
                         </div>
-                        <span class="font-semibold <%= "end".equals(markerPos) ? "text-emerald-400 font-bold" : "text-slate-400" %> block"><%= "end".equals(markerPos) ? "Arrived at " : "Arriving at " %><%= HtmlUtil.esc(arrCity) %></span>
-                        <span class="text-[11px] text-slate-500">Est. Arrival <%= HtmlUtil.esc(arrTimeDisplay) %> (<%= HtmlUtil.esc(estTimeDisplay) %>)</span>
+                        <span class="font-semibold <%= isCancelled ? "text-slate-400" : ("end".equals(markerPos) ? "text-emerald-400 font-bold" : "text-slate-400") %> block"><%= HtmlUtil.esc(arrivalHeadline) %></span>
+                        <span class="text-[11px] text-slate-500"><%= HtmlUtil.esc(arrivalSubtext) %></span>
                     </div>
                 </div>
             </div>
         </aside>
 
-        <!-- RIGHT SIDE: ROUTE DIAGRAM -->
-        <div class="flex-1 relative min-h-[22rem] md:h-full bg-slate-950">
-            <h2 class="absolute inset-x-0 top-0 z-10 pt-4 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">Route schematic &middot; <%= HtmlUtil.esc(depCity) %> to <%= HtmlUtil.esc(arrCity) %></h2>
-            <div class="absolute inset-0 z-0 flex justify-center items-center pb-28">
-                <svg viewBox="0 0 520 340" role="img" aria-labelledby="route-map-title" class="w-full h-full max-w-2xl">
+        <!-- RIGHT SIDE: INTERACTIVE ROUTE MAP & SCHEMATIC FALLBACK -->
+        <div id="tracking-map-container"
+             class="flex-1 relative min-h-[22rem] md:h-full bg-slate-950 tracking-map-canvas"
+             data-has-geo="<%= HtmlUtil.esc(hasGeoRoute) %>"
+             data-waypoints="<%= HtmlUtil.esc(geoWaypoints) %>"
+             data-mid-index="<%= HtmlUtil.esc(geoMidIndex) %>"
+             data-progress-pct="<%= progressPct %>"
+             data-completed="<%= isCompleted ? "true" : "false" %>"
+             data-show-pulse="<%= showLivePulse ? "true" : "false" %>"
+             data-marker-fill="<%= HtmlUtil.esc(markerFill) %>"
+             data-travelled-stroke="<%= HtmlUtil.esc(travelledStroke) %>"
+             data-remaining-stroke="<%= HtmlUtil.esc(remainingStroke) %>"
+             data-dep-city="<%= HtmlUtil.esc(depCity) %>"
+             data-arr-city="<%= HtmlUtil.esc(arrCity) %>"
+             data-dep-time="<%= HtmlUtil.esc(depTimeDisplay) %>"
+             data-arr-time="<%= HtmlUtil.esc(arrTimeDisplay) %>"
+             data-mid-checkpoint="<%= HtmlUtil.esc(midCheckpoint) %>"
+             data-bus-number="<%= HtmlUtil.esc(busNum) %>"
+             data-driver-name="<%= HtmlUtil.esc(driverName) %>"
+             data-live-status="<%= HtmlUtil.esc(liveStatusLabel) %>"
+             data-speed="<%= HtmlUtil.esc(speedDisplay) %>"
+             data-progress-label="<%= HtmlUtil.esc(progressLabel) %>">
+
+            <div class="absolute inset-x-0 top-0 px-4 pt-4 flex flex-wrap items-center justify-between gap-2 tracking-map-overlay pointer-events-none">
+                <h2 class="pointer-events-auto bg-slate-900/90 backdrop-blur-md border border-slate-700 px-3 py-1.5 rounded-full text-xs font-bold text-slate-200 uppercase tracking-wider shadow">
+                    Route Map &middot; <%= HtmlUtil.esc(depCity) %> &rarr; <%= HtmlUtil.esc(arrCity) %>
+                </h2>
+                <div class="pointer-events-auto flex flex-wrap items-center gap-2">
+                    <div id="tracking-view-controls" class="hidden items-center gap-2" hidden>
+                        <div class="tracking-view-toggle" role="group" aria-label="Map display mode">
+                            <button type="button" data-map-view="map" aria-pressed="true" class="tracking-view-btn is-active">Map</button>
+                            <button type="button" data-map-view="schematic" aria-pressed="false" class="tracking-view-btn">Schematic</button>
+                        </div>
+                        <button type="button" data-map-recenter title="Re-center route" aria-label="Re-center map" class="tracking-view-recenter">
+                            <i class="fa-solid fa-crosshairs"></i>
+                        </button>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-900/90 backdrop-blur-md border border-slate-700 text-[10px] font-semibold text-slate-300">
+                        <i class="fa-regular fa-clock mr-1 text-amber-400"></i>Schedule-estimated position
+                    </span>
+                </div>
+            </div>
+
+            <div id="tracking-leaflet-map" class="tracking-leaflet-map hidden" hidden aria-label="Interactive route map"></div>
+
+            <div id="tracking-schematic-panel" class="absolute inset-0 z-0 flex justify-center items-center px-4 pb-28 pt-10">
+                <svg viewBox="0 0 560 360" role="img" aria-labelledby="route-map-title" class="w-full h-full max-w-2xl">
                     <title id="route-map-title">Bus <%= HtmlUtil.esc(busNum) %> at <%= HtmlUtil.esc(checkpointCity) %> on the route from <%= HtmlUtil.esc(depCity) %> to <%= HtmlUtil.esc(arrCity) %></title>
-                    <path d="M98 70 L155 104 L207 164 L270 178 L328 228 L422 270" fill="none" stroke="#334155" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-                    <% if ("mid".equals(markerPos)) { %>
-                        <path d="M98 70 L155 104 L207 164 L270 178" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
-                        <path d="M270 178 L328 228 L422 270" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round" stroke-dasharray="8 12"/>
-                    <% } else if ("end".equals(markerPos)) { %>
-                        <path d="M98 70 L155 104 L207 164 L270 178 L328 228 L422 270" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
-                    <% } else { %>
-                        <path d="M98 70 L155 104 L207 164 L270 178 L328 228 L422 270" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round" stroke-dasharray="8 12"/>
+
+                    <path d="<%= HtmlUtil.esc(fullPath) %>" fill="none" stroke="#1e293b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="<%= HtmlUtil.esc(fullPath) %>" fill="none" stroke="#334155" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
+                    <% if (travelledPath != null && !travelledPath.isEmpty()) { %>
+                        <path d="<%= HtmlUtil.esc(travelledPath) %>" fill="none" stroke="<%= travelledStroke %>" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
                     <% } %>
-                    <circle cx="98" cy="70" r="8" fill="#e2e8f0"/>
-                    <circle cx="422" cy="270" r="8" fill="#e2e8f0"/>
+                    <% if (remainingPath != null && !remainingPath.isEmpty()) { %>
+                        <path d="<%= HtmlUtil.esc(remainingPath) %>" fill="none" stroke="<%= remainingStroke %>" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 12"/>
+                    <% } %>
+
+                    <circle cx="<%= HtmlUtil.esc(originX) %>" cy="<%= HtmlUtil.esc(originY) %>" r="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+                    <circle cx="<%= HtmlUtil.esc(midX) %>" cy="<%= HtmlUtil.esc(midY) %>" r="5" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+                    <circle cx="<%= HtmlUtil.esc(destX) %>" cy="<%= HtmlUtil.esc(destY) %>" r="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+
                     <% if (showLivePulse) { %>
-                        <circle cx="<%= busCx %>" cy="<%= busCy %>" r="14" fill="#f59e0b" class="tracking-position-ring animate-ping"/>
+                        <circle cx="<%= HtmlUtil.esc(busCx) %>" cy="<%= HtmlUtil.esc(busCy) %>" r="16" fill="<%= markerFill %>" class="tracking-position-ring animate-ping"/>
                     <% } %>
-                    <circle cx="<%= busCx %>" cy="<%= busCy %>" r="12" fill="<%= markerFill %>" stroke="#fff" stroke-width="3"/>
-                    <g fill="#e2e8f0" font-family="sans-serif" font-size="15">
-                        <text x="60" y="48"><%= HtmlUtil.esc(depCity) %></text>
-                        <% if ("mid".equals(markerPos)) { %>
-                            <text x="283" y="162"><%= HtmlUtil.esc(checkpointCity) %></text>
-                        <% } else if ("start".equals(markerPos)) { %>
-                            <text x="116" y="75" font-size="13" fill="#cbd5e1"><%= HtmlUtil.esc(checkpointCity) %></text>
-                        <% } else { %>
-                            <text x="404" y="255" text-anchor="end" font-size="13" fill="#6ee7b7"><%= HtmlUtil.esc(checkpointCity) %></text>
-                        <% } %>
-                        <text x="455" y="305" text-anchor="end"><%= HtmlUtil.esc(arrCity) %></text>
+                    <circle cx="<%= HtmlUtil.esc(busCx) %>" cy="<%= HtmlUtil.esc(busCy) %>" r="11" fill="<%= markerFill %>" stroke="#ffffff" stroke-width="3"/>
+
+                    <g font-family="'Plus Jakarta Sans', sans-serif">
+                        <text x="<%= HtmlUtil.esc(originX) %>" y="<%= HtmlUtil.esc(originLabelY) %>" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700"><%= HtmlUtil.esc(depCity) %></text>
+                        <text x="<%= HtmlUtil.esc(originX) %>" y="<%= HtmlUtil.esc(originTimeY) %>" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600"><%= HtmlUtil.esc(depTimeDisplay) %></text>
+
+                        <text x="<%= HtmlUtil.esc(midLabelX) %>" y="<%= HtmlUtil.esc(midLabelY) %>" text-anchor="<%= HtmlUtil.esc(midLabelAnchor) %>" fill="#94a3b8" font-size="12" font-weight="600"><%= HtmlUtil.esc(midCheckpoint) %></text>
+
+                        <text x="<%= HtmlUtil.esc(destX) %>" y="<%= HtmlUtil.esc(destLabelY) %>" text-anchor="middle" fill="<%= isCompleted ? "#6ee7b7" : "#f8fafc" %>" font-size="14" font-weight="700"><%= HtmlUtil.esc(arrCity) %></text>
+                        <text x="<%= HtmlUtil.esc(destX) %>" y="<%= HtmlUtil.esc(destTimeY) %>" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600"><%= HtmlUtil.esc(arrTimeDisplay) %></text>
                     </g>
                 </svg>
             </div>
 
-            <div class="absolute bottom-5 left-1/2 transform -translate-x-1/2 w-[90%] max-w-lg bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-2xl z-10 p-4 border border-slate-700">
-                <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span id="cardVehiclePlate" class="font-mono font-bold text-white text-sm">Bus <%= HtmlUtil.esc(busNum) %></span>
-                            <span id="cardTripStatus" class="<%= badgeClass %> border text-[10px] font-bold px-2 py-0.5 rounded-full"><%= HtmlUtil.esc(liveStatusLabel) %></span>
-                        </div>
-                        <p class="text-slate-400 text-[11px] mt-0.5">Driver: <strong id="cardDriverName" class="text-white"><%= HtmlUtil.esc(driverName) %></strong></p>
+            <!-- FLOATING JOURNEY PROGRESS CARD -->
+            <div class="absolute bottom-5 left-1/2 transform -translate-x-1/2 w-[90%] max-w-lg bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-2xl tracking-map-overlay p-4 border border-slate-700 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span id="cardLocationSummary" class="font-bold text-white"><%= HtmlUtil.esc(locationSummary) %></span>
+                    <div class="flex items-center gap-2 font-mono">
+                        <span id="cardProgressLabel" class="font-extrabold <%= statusTextClass %>"><%= HtmlUtil.esc(progressLabel) %></span>
+                        <span class="text-[10px] text-slate-400 uppercase font-sans">Schedule-estimated</span>
                     </div>
+                </div>
 
-                    <div class="flex items-center gap-4 text-center font-mono">
-                        <div>
-                            <span class="text-[10px] text-slate-400 block uppercase">Speed</span>
-                            <span id="cardSpeed" class="text-amber-400 font-extrabold text-sm"><%= HtmlUtil.esc(speedDisplay) %> km/h</span>
-                        </div>
-                        <div>
-                            <span class="text-[10px] text-slate-400 block uppercase">ETA</span>
-                            <span id="cardEta" class="text-emerald-400 font-extrabold text-sm"><%= HtmlUtil.esc(arrTimeDisplay) %></span>
-                        </div>
-                        <div>
-                            <span class="text-[10px] text-slate-400 block uppercase">Duration</span>
-                            <span id="cardDistance" class="text-blue-400 font-extrabold text-sm"><%= HtmlUtil.esc(estTimeDisplay) %></span>
-                        </div>
-                    </div>
+                <div class="tracking-progress-track" role="progressbar" aria-valuenow="<%= progressPct %>" aria-valuemin="0" aria-valuemax="100" aria-label="Journey progress">
+                    <div class="tracking-progress-fill" style="width: <%= progressPct %>%; background-color: <%= HtmlUtil.esc(progressBarColor) %>;"></div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 text-[11px] text-slate-400">
+                    <span><strong class="text-slate-200"><%= HtmlUtil.esc(depCity) %></strong> &middot; <%= HtmlUtil.esc(depTimeDisplay) %></span>
+                    <span class="hidden sm:inline text-slate-500"><%= HtmlUtil.esc(highwaySub) %></span>
+                    <span><strong class="text-slate-200"><%= HtmlUtil.esc(arrCity) %></strong> &middot; <%= HtmlUtil.esc(arrTimeDisplay) %></span>
                 </div>
             </div>
         </div>
     </main>
+    <% } %>
 </body>
 </html>
