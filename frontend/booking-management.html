@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" class="page-booking-management">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBus - Admin Booking Management Panel</title>
+
+    
+    <link rel="stylesheet" href="assets/css/easybus.css">
+
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="py-6 px-3 sm:px-6 md:px-10">
+
+    <main class="max-w-7xl mx-auto space-y-6">
+
+        <!-- NAVIGATION & BRAND HEADER -->
+        <header class="glass-card rounded-2xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div class="flex items-center gap-3">
+                <a href="schedule-list.html" class="w-12 h-12 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg shadow-amber-500/25 hover:scale-105 transition">
+                    <i class="fa-solid fa-bus"></i>
+                </a>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl font-extrabold text-white tracking-tight">Easy<span class="text-amber-400">Bus</span></span>
+                        <span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-xs font-bold">Admin Portal</span>
+                    </div>
+                    <h1 class="text-sm font-semibold text-slate-300">Admin Booking Management Panel</h1>
+                    <p class="text-xs text-slate-400"></p>
+                </div>
+            </div>
+
+            <!-- Header Quick Links -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <a href="index.html" class="inline-flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-700 transition">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Home</span>
+                </a>
+                <a href="schedule-list.html" class="inline-flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-700 transition">
+                    <i class="fa-solid fa-table-list text-amber-400"></i>
+                    <span>Schedules &amp; Fleet</span>
+                </a>
+                <a href="financial-dashboard.html" class="inline-flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-700 transition" title="Feature 2: Daily Bookings & Revenue Summary Dashboard">
+                    <i class="fa-solid fa-chart-pie text-amber-400"></i>
+                    <span>Financial Dashboard</span>
+                </a>
+                <a href="tracking.html" class="inline-flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-700 transition">
+                    <i class="fa-solid fa-location-crosshairs text-amber-400"></i>
+                    <span>Tracking Preview</span>
+                </a>
+                <a href="account-settings.html" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-amber-500/20 transition">
+                    <i class="fa-solid fa-user-gear"></i>
+                    <span>Passenger Profile</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- FEATURE 2: DAILY FINANCIAL SUMMARY QUICK BAR -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border border-emerald-500/20 bg-gradient-to-r from-slate-900/90 via-slate-850/80 to-slate-900/90">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider block">4.5 Feature 2: Daily Bookings &amp; Revenue Summary</span>
+                    <span class="text-xs text-slate-300">Audited ticket volume and daily collections across Malaysia</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 sm:gap-6 flex-wrap font-mono text-xs">
+                <div>
+                    <span class="text-slate-400 text-[10px] block uppercase">Tickets Sold Today</span>
+                    <span class="text-white font-extrabold text-sm sm:text-base">142 Tickets</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 text-[10px] block uppercase">Total Revenue</span>
+                    <span class="text-emerald-400 font-extrabold text-sm sm:text-base">RM 4,970.00</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 text-[10px] block uppercase">Avg Ticket Value</span>
+                    <span class="text-amber-400 font-extrabold text-sm sm:text-base">RM 35.00</span>
+                </div>
+                <a href="financial-dashboard.html" class="px-3 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold rounded-lg border border-emerald-500/30 transition text-xs flex items-center gap-1">
+                    <span>Full Analytics</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- KPI SUMMARY METRIC CARDS -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Bookings -->
+            <div class="glass-card rounded-2xl p-5 border-l-4 border-l-blue-500 relative overflow-hidden">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Bookings</p>
+                <div class="flex items-end justify-between mt-2">
+                    <h3 class="text-3xl font-black text-white" id="statTotal">4</h3>
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2">All routes &amp; active passengers</p>
+            </div>
+
+            <!-- Pending Verification -->
+            <div class="glass-card rounded-2xl p-5 border-l-4 border-l-amber-500 relative overflow-hidden">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Verification</p>
+                <div class="flex items-end justify-between mt-2">
+                    <h3 class="text-3xl font-black text-amber-400" id="statPending">2</h3>
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-hourglass-half animate-pulse"></i>
+                    </div>
+                </div>
+                <p class="text-[11px] text-amber-300/80 mt-2">Requires payment verification</p>
+            </div>
+
+            <!-- Confirmed -->
+            <div class="glass-card rounded-2xl p-5 border-l-4 border-l-emerald-500 relative overflow-hidden">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Confirmed Bookings</p>
+                <div class="flex items-end justify-between mt-2">
+                    <h3 class="text-3xl font-black text-emerald-400" id="statConfirmed">1</h3>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-check-double"></i>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2">Verified &amp; seat locked</p>
+            </div>
+
+            <!-- Cancelled -->
+            <div class="glass-card rounded-2xl p-5 border-l-4 border-l-red-500 relative overflow-hidden">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Cancelled Bookings</p>
+                <div class="flex items-end justify-between mt-2">
+                    <h3 class="text-3xl font-black text-red-400" id="statCancelled">1</h3>
+                    <div class="w-10 h-10 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2">Rejected or refunded</p>
+            </div>
+        </section>
+
+        <!-- BOOKING MANAGEMENT MAIN PANEL -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+
+            <!-- Controls: Filter & Search -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-slate-700/60">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-amber-400"></i>
+                        Booking Payment &amp; Execution Status Management
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        Update booking status from <strong>Pending</strong> to <strong>Confirmed</strong>, <strong>Completed</strong>, or <strong>Cancelled</strong> following payment verification.
+                    </p>
+                </div>
+
+            </div>
+
+            <p class="text-sm text-slate-300">Sample bookings. Status changes will be available when the Java servlet is connected.</p>
+
+            <!-- BOOKINGS TABLE -->
+            <div class="overflow-x-auto rounded-xl border border-slate-700/60">
+                <table class="w-full text-left text-xs sm:text-sm">
+                    <thead class="bg-slate-900/90 text-slate-400 text-[11px] uppercase tracking-wider border-b border-slate-700/60">
+                        <tr>
+                            <th class="py-3.5 px-4 font-bold">Booking ID</th>
+                            <th class="py-3.5 px-4 font-bold">Passenger Details</th>
+                            <th class="py-3.5 px-4 font-bold">Route &amp; Seat</th>
+                            <th class="py-3.5 px-4 font-bold">Fare &amp; Payment Gateway</th>
+                            <th class="py-3.5 px-4 font-bold">Current Status</th>
+                            <th class="py-3.5 px-4 font-bold text-center">Editable Control (Status Dropdown)</th>
+                            <th class="py-3.5 px-4 font-bold text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTableBody" class="divide-y divide-slate-800">
+                        <tr class="hover:bg-slate-800/50">
+                            <td class="px-4 py-3 font-bold text-amber-400">BK-89244</td>
+                            <td class="px-4 py-3">Ali bin Abu</td>
+                            <td class="px-4 py-3">Kuala Lumpur → Johor Bahru<br><span class="text-slate-400">DEF9012 · 1C (VIP Single)</span></td>
+                            <td class="px-4 py-3">RM 125.00<br><span class="text-slate-400">FPX Online Banking</span></td>
+                            <td class="px-4 py-3">Pending</td>
+                            <td class="px-4 py-3">
+                                <form action="BookingServlet" method="post" id="booking-BK-89244">
+                                    <input type="hidden" name="action" value="updateStatus">
+                                    <input type="hidden" name="bookingId" value="1">
+                                    <select name="status" aria-label="Status for BK-89244" class="rounded-lg bg-slate-800 px-2 py-1.5 text-white">
+                                        <option selected>Pending</option>
+                                        <option>Confirmed</option>
+                                        <option>Completed</option>
+                                        <option>Cancelled</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="px-4 py-3"><button type="submit" form="booking-BK-89244" class="rounded-lg bg-amber-500 px-3 py-1.5 text-slate-950 font-bold cursor-pointer">Update</button></td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/50">
+                            <td class="px-4 py-3 font-bold text-amber-400">BK-77102</td>
+                            <td class="px-4 py-3">Siti Nurhaliza</td>
+                            <td class="px-4 py-3">Kuala Lumpur → Penang<br><span class="text-slate-400">ABC1234 · 2A (Double Seat)</span></td>
+                            <td class="px-4 py-3">RM 45.00<br><span class="text-slate-400">Cash on Board</span></td>
+                            <td class="px-4 py-3">Confirmed</td>
+                            <td class="px-4 py-3">
+                                <form action="BookingServlet" method="post" id="booking-BK-77102">
+                                    <input type="hidden" name="action" value="updateStatus">
+                                    <input type="hidden" name="bookingId" value="2">
+                                    <select name="status" aria-label="Status for BK-77102" class="rounded-lg bg-slate-800 px-2 py-1.5 text-white">
+                                        <option>Pending</option>
+                                        <option selected>Confirmed</option>
+                                        <option>Completed</option>
+                                        <option>Cancelled</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="px-4 py-3"><button type="submit" form="booking-BK-77102" class="rounded-lg bg-amber-500 px-3 py-1.5 text-slate-950 font-bold cursor-pointer">Update</button></td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/50">
+                            <td class="px-4 py-3 font-bold text-amber-400">BK-65041</td>
+                            <td class="px-4 py-3">Tan Ah Seng</td>
+                            <td class="px-4 py-3">Melaka → Johor Bahru<br><span class="text-slate-400">XYZ5678 · 1A (Double Seat)</span></td>
+                            <td class="px-4 py-3">RM 18.00<br><span class="text-slate-400">Credit Card (Visa)</span></td>
+                            <td class="px-4 py-3">Pending</td>
+                            <td class="px-4 py-3">
+                                <form action="BookingServlet" method="post" id="booking-BK-65041">
+                                    <input type="hidden" name="action" value="updateStatus">
+                                    <input type="hidden" name="bookingId" value="3">
+                                    <select name="status" aria-label="Status for BK-65041" class="rounded-lg bg-slate-800 px-2 py-1.5 text-white">
+                                        <option selected>Pending</option>
+                                        <option>Confirmed</option>
+                                        <option>Completed</option>
+                                        <option>Cancelled</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="px-4 py-3"><button type="submit" form="booking-BK-65041" class="rounded-lg bg-amber-500 px-3 py-1.5 text-slate-950 font-bold cursor-pointer">Update</button></td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/50">
+                            <td class="px-4 py-3 font-bold text-amber-400">BK-54912</td>
+                            <td class="px-4 py-3">Muthu A/L Raman</td>
+                            <td class="px-4 py-3">Kuala Lumpur → Penang<br><span class="text-slate-400">DEF9012 · 3B (Double Seat)</span></td>
+                            <td class="px-4 py-3">RM 95.00<br><span class="text-slate-400">Touch 'n Go eWallet</span></td>
+                            <td class="px-4 py-3">Cancelled</td>
+                            <td class="px-4 py-3">
+                                <form action="BookingServlet" method="post" id="booking-BK-54912">
+                                    <input type="hidden" name="action" value="updateStatus">
+                                    <input type="hidden" name="bookingId" value="4">
+                                    <select name="status" aria-label="Status for BK-54912" class="rounded-lg bg-slate-800 px-2 py-1.5 text-white">
+                                        <option>Pending</option>
+                                        <option>Confirmed</option>
+                                        <option>Completed</option>
+                                        <option selected>Cancelled</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="px-4 py-3"><button type="submit" form="booking-BK-54912" class="rounded-lg bg-amber-500 px-3 py-1.5 text-slate-950 font-bold cursor-pointer">Update</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center text-slate-400 text-xs sm:text-sm py-4 font-medium">
+            &copy; 2026 EasyBus Reservation System. Function 3: Update Booking Payment &amp; Execution Status.
+        </footer>
+    </main>
+
+</body>
+</html>

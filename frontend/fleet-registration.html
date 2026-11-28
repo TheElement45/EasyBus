@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" class="page-fleet-registration">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBus - Fleet &amp; Driver Registration Panel</title>
+    
+    <link rel="stylesheet" href="assets/css/easybus.css">
+    <script src="assets/js/record-action.js" defer></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 md:p-10 text-white selection:bg-amber-500 selection:text-slate-900">
+
+    <!-- Main Outer Wrapper -->
+    <main class="w-full max-w-4xl my-auto">
+
+        <!-- Glassmorphism Main Card Container -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 md:p-10 relative overflow-hidden">
+
+            <!-- Top Subtle Light Accent Line -->
+            <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"></div>
+
+            <!-- HEADER SECTION -->
+            <header class="flex flex-row justify-between items-center mb-8 pb-4 border-b border-white/10">
+                <!-- Brand Title -->
+                <a href="index.html" class="flex items-center gap-3 hover:opacity-90 transition">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-bold text-xl">
+                        <i class="fa-solid fa-bus"></i>
+                    </div>
+                    <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow-sm">Easy<span class="text-amber-400">Bus</span></span>
+                </a>
+
+                <!-- Page Header Title -->
+                <div class="flex items-center gap-2 text-slate-200 font-semibold text-sm sm:text-base">
+                    <i class="fa-solid fa-van-shuttle text-amber-400"></i>
+                    <span>Admin Fleet &amp; Driver Panel</span>
+                </div>
+            </header>
+
+            <!-- FORM SECTION (FUNCTION 4: ONBOARD BUS & DRIVER) -->
+            <form id="fleetOnboardForm" action="FleetServlet" method="post" class="space-y-6">
+                <input type="hidden" name="action" value="onboard">
+                <!-- SECTION 1: VEHICLE INFORMATION -->
+                <div>
+                    <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-bus text-xs"></i> 1. Vehicle Registration
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                        <!-- Bus Plate Number -->
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-slate-200 mb-2 tracking-wide">Bus Plate Number</label>
+                            <div class="glass-input rounded-xl px-4 py-3 flex items-center gap-3">
+                                <span class="text-slate-300 font-bold text-lg select-none">#</span>
+                                <input type="text" id="busPlateNum" name="busPlateNum" value="DEF9012" required class="w-full bg-transparent border-none outline-none text-white font-medium placeholder-white/40 text-sm sm:text-base" placeholder="e.g. DEF9012">
+                            </div>
+                        </div>
+
+                        <!-- Total Seat Capacity -->
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-slate-200 mb-2 tracking-wide">Total Seat Capacity</label>
+                            <div class="glass-input rounded-xl px-4 py-3 flex items-center gap-3">
+                                <i class="fa-solid fa-chair text-slate-300"></i>
+                                <input type="number" id="seatCapacity" name="seatCapacity" value="40" min="10" max="80" required class="w-full bg-transparent border-none outline-none text-white font-medium placeholder-white/40 text-sm sm:text-base" placeholder="e.g. 40">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: LICENSED DRIVER ASSIGNMENT -->
+                <div class="pt-4 border-t border-white/10">
+                    <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-id-card text-xs"></i> 2. Licensed Driver Assignment
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-4">
+                        <!-- Driver Name -->
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-slate-200 mb-2 tracking-wide">Driver Name</label>
+                            <div class="glass-input rounded-xl px-4 py-3 flex items-center gap-3">
+                                <i class="fa-regular fa-user text-slate-300"></i>
+                                <input type="text" id="driverName" name="driverName" value="Lim" required class="w-full bg-transparent border-none outline-none text-white font-medium placeholder-white/40 text-sm sm:text-base" placeholder="e.g. Lim">
+                            </div>
+                        </div>
+
+                        <!-- Driver License Number -->
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-slate-200 mb-2 tracking-wide">License Number</label>
+                            <div class="glass-input rounded-xl px-4 py-3 flex items-center gap-3">
+                                <i class="fa-regular fa-id-badge text-slate-300"></i>
+                                <input type="text" id="licenseNum" name="licenseNum" value="LIC-1003" required class="w-full bg-transparent border-none outline-none text-white font-medium placeholder-white/40 text-sm sm:text-base" placeholder="e.g. LIC-1003">
+                            </div>
+                        </div>
+
+                        <!-- Contact Phone -->
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-slate-200 mb-2 tracking-wide">Driver Contact Phone</label>
+                            <div class="glass-input rounded-xl px-4 py-3 flex items-center gap-3">
+                                <i class="fa-solid fa-phone text-slate-300"></i>
+                                <input type="tel" id="contactPhone" name="contactPhone" value="016-2233445" required class="w-full bg-transparent border-none outline-none text-white font-medium placeholder-white/40 text-sm sm:text-base" placeholder="e.g. 016-2233445">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <a href="schedule-list.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-white/20 bg-white/5 hover:bg-white/15 text-white font-semibold text-sm transition-all duration-200 focus:outline-none">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                        <span>Back to Dashboard</span>
+                    </a>
+
+                    <div class="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-3">
+                        <button type="reset" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-white/20 bg-slate-700/60 hover:bg-slate-700 text-slate-200 font-bold text-sm transition-all duration-200 active:scale-95">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Reset Defaults</span>
+                        </button>
+
+                        <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/30 hover:shadow-amber-500/50 transition-all duration-200 active:scale-95 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Onboard Vehicle &amp; Driver</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: ACTIVE FLEET ROSTER (DELETE FUNCTION 3) -->
+                <div id="fleet-roster" class="mt-8 pt-6 border-t border-white/10">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-amber-400"></i> Fleet roster
+                        </h4>
+                        <span class="text-xs text-slate-400 font-medium"><span id="pageAssetCount">4</span> registered vehicles</span>
+                    </div>
+
+                    <p id="record-feedback" class="record-feedback" role="status" tabindex="-1" hidden></p>
+
+                    <div class="overflow-x-auto rounded-xl border border-white/10">
+                        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-slate-800/80 text-slate-300 border-b border-white/10 font-bold uppercase tracking-wider text-xs">
+                                    <th class="py-3 px-4">Bus Plate</th>
+                                    <th class="py-3 px-4">Seats</th>
+                                    <th class="py-3 px-4">Driver Name</th>
+                                    <th class="py-3 px-4">License No.</th>
+                                    <th class="py-3 px-4">Contact Phone</th>
+                                    <th class="py-3 px-4 text-center">Decommission</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pageRosterBody" class="divide-y divide-white/10 text-slate-200">
+                                <tr id="page-row-1" class="hover:bg-slate-700/30">
+                                    <td class="py-3 px-4 font-bold text-white">ABC1234</td>
+                                    <td class="py-3 px-4">40</td>
+                                    <td class="py-3 px-4">Ahmad Albab</td>
+                                    <td class="py-3 px-4 text-slate-400">LIC-1001</td>
+                                    <td class="py-3 px-4 text-slate-400">012-3456789</td>
+                                    <td class="py-3 px-4 text-center">
+                                        <button type="button" disabled class="text-red-400 hover:text-red-300 p-1.5 transition cursor-pointer" title="Decommission Bus / Remove Driver">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr id="page-row-2" class="hover:bg-slate-700/30">
+                                    <td class="py-3 px-4 font-bold text-white">XYZ5678</td>
+                                    <td class="py-3 px-4">36</td>
+                                    <td class="py-3 px-4">Muthu</td>
+                                    <td class="py-3 px-4 text-slate-400">LIC-1002</td>
+                                    <td class="py-3 px-4 text-slate-400">017-9876543</td>
+                                    <td class="py-3 px-4 text-center">
+                                        <button type="button" disabled class="text-red-400 hover:text-red-300 p-1.5 transition cursor-pointer" title="Decommission Bus / Remove Driver">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr id="page-row-3" class="hover:bg-slate-700/30 bg-amber-500/10">
+                                    <td class="py-3 px-4 font-bold text-amber-400">DEF9012</td>
+                                    <td class="py-3 px-4 font-semibold">40</td>
+                                    <td class="py-3 px-4 font-semibold text-white">Lim</td>
+                                    <td class="py-3 px-4 text-slate-300">LIC-1003</td>
+                                    <td class="py-3 px-4 text-slate-300">016-2233445</td>
+                                    <td class="py-3 px-4 text-center">
+                                        <button type="button" disabled class="text-red-400 hover:text-red-300 p-1.5 transition cursor-pointer" title="Decommission Bus / Remove Driver">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-700/30">
+                                    <td class="py-3 px-4 font-bold text-white">VJE 9021</td>
+                                    <td class="py-3 px-4">40</td>
+                                    <td class="py-3 px-4">Unassigned</td>
+                                    <td class="py-3 px-4 text-slate-400">—</td>
+                                    <td class="py-3 px-4 text-slate-400">—</td>
+                                    <td class="py-3 px-4 text-center">
+                                        <button id="record-action" type="button" aria-haspopup="dialog" data-count="pageAssetCount" class="px-3 py-1.5 rounded-lg border border-red-500/40 text-red-400 hover:text-red-300 font-semibold">
+                                            Remove
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- FOOTER COPYRIGHT SECTION -->
+        <footer class="text-center text-slate-400/80 text-xs sm:text-sm mt-6 font-medium tracking-wide">
+            &copy; 2026 EasyBus System. All rights reserved.
+        </footer>
+
+    </main>
+
+    <dialog id="record-dialog" class="record-dialog" aria-labelledby="record-title" aria-describedby="record-description"
+            data-success="Bus VJE 9021 was removed from the fleet roster.">
+        <p class="record-dialog-label">Fleet management</p>
+        <h2 id="record-title">Remove vehicle from fleet?</h2>
+        <div class="record-dialog-summary">
+            <strong>Bus VJE 9021</strong>
+            <p>40 seats · No driver or trips assigned</p>
+        </div>
+        <p id="record-description">This vehicle has no linked trips. Removing it will permanently delete its fleet record.</p>
+        <form method="dialog" class="record-dialog-actions">
+            <button value="keep" class="record-button" autofocus>Keep vehicle</button>
+            <button value="confirm" class="record-button record-button-danger">Remove vehicle</button>
+        </form>
+    </dialog>
+
+</body>
+</html>

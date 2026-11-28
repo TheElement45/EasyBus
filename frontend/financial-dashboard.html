@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" class="page-financial-dashboard">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBus - Daily Financial Summary Dashboard</title>
+
+    
+    <link rel="stylesheet" href="assets/css/easybus.css">
+
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="py-8 px-4 sm:px-8 max-w-5xl mx-auto space-y-6">
+
+    <!-- SIMPLE HEADER -->
+    <header class="glass-card rounded-2xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/20">
+                <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl font-extrabold text-white tracking-tight">Easy<span class="text-amber-400">Bus</span></span>
+                    <span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-full text-xs font-bold">Financial Summary</span>
+                </div>
+                <h1 class="text-sm text-slate-400 mt-0.5">Daily bookings and revenue</h1>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="schedule-list.html" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-slate-700 transition">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Schedules</span>
+            </a>
+            <a href="tracking.html" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-lg shadow-amber-500/20">
+                <i class="fa-solid fa-location-crosshairs"></i>
+                <span>Fleet Tracking</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- 3 CORE FINANCIAL METRIC CARDS (FEATURE 2) -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+        <!-- Metric 1: Total Tickets Sold Today -->
+        <div class="glass-card rounded-2xl p-6 border-l-4 border-l-blue-500">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Tickets Sold Today</span>
+                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-ticket"></i>
+                </div>
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+                <span id="finTotalTickets" class="text-4xl font-extrabold text-white tracking-tight">142</span>
+                <span class="text-sm font-bold text-blue-400">Tickets</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">
+                Tickets sold today across all routes.
+            </p>
+        </div>
+
+        <!-- Metric 2: Total Revenue -->
+        <div class="glass-card rounded-2xl p-6 border-l-4 border-l-emerald-500">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Revenue (Today)</span>
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+                <span id="finTotalRevenue" class="text-4xl font-extrabold text-emerald-400 tracking-tight">RM 4,970.00</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">
+                Total fare collected for those tickets.
+            </p>
+        </div>
+
+        <!-- Metric 3: Average Ticket Value -->
+        <div class="glass-card rounded-2xl p-6 border-l-4 border-l-amber-500">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Average Ticket Value</span>
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+                <span id="finAvgTicketValue" class="text-4xl font-extrabold text-amber-400 tracking-tight">RM 35.00</span>
+                <span class="text-xs text-slate-400 font-medium">/ passenger</span>
+            </div>
+            <p id="finAvgFormula" class="text-xs text-slate-400 mt-2">
+                Calculated: RM 4,970.00 &divide; 142 tickets = RM 35.00 average fare.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- SIMPLE ROUTE REVENUE BREAKDOWN -->
+    <section class="glass-card rounded-2xl p-6 space-y-4">
+        <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-route text-amber-400"></i> Daily Revenue by Route
+        </h2>
+
+        <div id="finRouteBreakdown" class="space-y-3">
+            <!-- Route 1 -->
+            <div class="p-3.5 bg-slate-800/60 rounded-xl border border-slate-700/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                    <span class="font-bold text-white text-sm">Kuala Lumpur (TBS) &rarr; Johor Bahru (Larkin Sentral)</span>
+                    <span class="block text-xs text-slate-400">88 tickets sold &bull; RM 35.00 fare</span>
+                    <meter class="revenue-share" min="0" max="100" value="62" aria-label="Kuala Lumpur to Johor Bahru share of total revenue">62%</meter>
+                </div>
+                <div class="text-left sm:text-right">
+                    <span class="text-base font-extrabold text-amber-400">RM 3,080.00</span>
+                    <span class="block text-[11px] text-slate-400">62% of total revenue</span>
+                </div>
+            </div>
+
+            <!-- Route 2 -->
+            <div class="p-3.5 bg-slate-800/60 rounded-xl border border-slate-700/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                    <span class="font-bold text-white text-sm">Kuala Lumpur (TBS) &rarr; Penang Sentral</span>
+                    <span class="block text-xs text-slate-400">34 tickets sold &bull; RM 45.00 fare</span>
+                    <meter class="revenue-share" min="0" max="100" value="31" aria-label="Kuala Lumpur to Penang share of total revenue">31%</meter>
+                </div>
+                <div class="text-left sm:text-right">
+                    <span class="text-base font-extrabold text-blue-400">RM 1,530.00</span>
+                    <span class="block text-[11px] text-slate-400">31% of total revenue</span>
+                </div>
+            </div>
+
+            <!-- Route 3 -->
+            <div class="p-3.5 bg-slate-800/60 rounded-xl border border-slate-700/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                    <span class="font-bold text-white text-sm">Melaka Sentral &rarr; Johor Bahru (Larkin Sentral)</span>
+                    <span class="block text-xs text-slate-400">20 tickets sold &bull; RM 18.00 fare</span>
+                    <meter class="revenue-share" min="0" max="100" value="7" aria-label="Melaka to Johor Bahru share of total revenue">7%</meter>
+                </div>
+                <div class="text-left sm:text-right">
+                    <span class="text-base font-extrabold text-emerald-400">RM 360.00</span>
+                    <span class="block text-[11px] text-slate-400">7% of total revenue</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-700/60 flex justify-between items-center text-xs text-slate-400 font-mono">
+            <span id="finSummaryTickets">Total: 142 Tickets</span>
+            <span id="finSummaryRevenue" class="text-emerald-400 font-bold text-sm">Total Revenue: RM 4,970.00</span>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-4 text-xs text-slate-500">
+        &copy; 2026 EasyBus Malaysia &bull; Daily Financial Summary Dashboard
+    </footer>
+
+</body>
+</html>

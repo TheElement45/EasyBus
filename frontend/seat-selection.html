@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" class="page-seat-selection">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EasyBus - VIP Bus Seat Selection</title>
+
+    <link rel="stylesheet" href="assets/css/easybus.css">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body class="relative min-h-screen w-full flex flex-col text-white">
+
+    <!-- 1. Background Interior Layer -->
+    <div class="absolute inset-0 z-0">
+        <!-- Gunakan imej interior bas tempatan -->
+        <img src="assets/images/bus-interior.png" alt="VIP Bus Interior" class="w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/20 to-black/90"></div>
+        <div class="ambient-light"></div>
+    </div>
+
+    <!-- Seat map with labels for the reservation preview -->
+    <div class="absolute inset-0 z-10 pointer-events-none" id="seat-container">
+
+        <!-- ROW 3 (Belakang) -->
+        <!-- 3A (Kiri Window) - Pre-reserved -->
+        <div id="btn-seat-3A" class="seat-marker is-reserved pointer-events-auto">
+            <div class="relative w-7 h-7 rounded-full bg-red-500/20 border border-red-500/50 flex items-center justify-center backdrop-blur-sm shadow-md" id="pin-3A">
+                <span class="text-[9px] font-bold text-red-300">3A</span>
+                <i class="fa-solid fa-lock absolute -top-1 -right-1 text-red-400 text-[9px] bg-black/80 rounded-full p-[2px] shadow-lg border border-red-500/40"></i>
+            </div>
+            <div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-black/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-red-500/30 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-30 shadow-xl" id="tooltip-3A">
+                <span class="text-red-400 font-bold text-[10px] flex items-center gap-1"><i class="fa-solid fa-lock"></i> Reserved</span>
+            </div>
+        </div>
+
+        <!-- 3B (Kiri Laluan) - Available -->
+        <div id="btn-seat-3B" class="seat-marker pointer-events-auto group">
+            <label for="seat-3B" class="seat-preview-pin w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shadow-lg" id="pin-3B">3B</label>
+        </div>
+
+        <!-- 3C (Kanan Laluan) - Available -->
+        <div id="btn-seat-3C" class="seat-marker pointer-events-auto group">
+            <label for="seat-3C" class="seat-preview-pin w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shadow-lg" id="pin-3C">3C</label>
+        </div>
+
+        <!-- ROW 2 (Tengah) -->
+        <!-- 2A (Kiri Window) - Available -->
+        <div id="btn-seat-2A" class="seat-marker pointer-events-auto group">
+            <label for="seat-2A" class="seat-preview-pin w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shadow-lg" id="pin-2A">2A</label>
+        </div>
+
+        <!-- 2B (Kiri Laluan) - Pre-reserved -->
+        <div id="btn-seat-2B" class="seat-marker is-reserved pointer-events-auto">
+            <div class="relative w-9 h-9 rounded-full bg-red-500/20 border border-red-500/50 flex items-center justify-center backdrop-blur-sm shadow-md" id="pin-2B">
+                <span class="text-[10px] font-bold text-red-300">2B</span>
+                <i class="fa-solid fa-lock absolute -top-1 -right-1 text-red-400 text-xs bg-black/80 rounded-full p-[2px] shadow-lg border border-red-500/40"></i>
+            </div>
+            <div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-black/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-red-500/30 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-30 shadow-xl" id="tooltip-2B">
+                <span class="text-red-400 font-bold text-[10px] flex items-center gap-1"><i class="fa-solid fa-lock"></i> Reserved</span>
+            </div>
+        </div>
+
+        <!-- 2C (Kanan Laluan) - Available -->
+        <div id="btn-seat-2C" class="seat-marker pointer-events-auto group">
+            <label for="seat-2C" class="seat-preview-pin w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shadow-lg" id="pin-2C">2C</label>
+        </div>
+
+        <!-- ROW 1 (Depan / Target Utama) -->
+        <!-- 1A (Depan Kiri Window) - Available -->
+        <div id="btn-seat-1A" class="seat-marker pointer-events-auto group">
+            <label for="seat-1A" class="seat-preview-pin w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold shadow-lg" id="pin-1A">1A</label>
+        </div>
+
+        <!-- 1B (Depan Kiri Laluan) - Available -->
+        <div id="btn-seat-1B" class="seat-marker pointer-events-auto group">
+            <label for="seat-1B" class="seat-preview-pin w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold shadow-lg" id="pin-1B">1B</label>
+        </div>
+
+        <!-- 1C (initial preview selection) -->
+        <div id="btn-seat-1C" class="seat-marker pointer-events-auto group z-20">
+            <label for="seat-1C" class="seat-preview-pin w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold shadow-lg" id="pin-1C">1C</label>
+        </div>
+
+    </div>
+
+    <!-- 3. UI Overlay Layer -->
+    <div class="relative z-20 flex flex-col justify-between min-h-screen pointer-events-none p-4 md:p-8">
+
+        <!-- TOP CARD SECTION -->
+        <div class="w-full max-w-2xl mx-auto space-y-4 pointer-events-auto animate-slide-down">
+
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="w-10 h-10 rounded-full glass-dark flex items-center justify-center hover:bg-white/20 hover:scale-105 transition-all cursor-pointer" title="Back to Home">
+                    <i class="fa-solid fa-arrow-left text-xl"></i>
+                </a>
+                <div class="text-center">
+                    <h1 class="text-lg font-bold tracking-wide uppercase text-white flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-couch text-amber-400"></i> EasyBus Seat Selection
+                    </h1>
+                    <p class="text-[11px] text-gray-400">Reservation preview</p>
+                </div>
+                <a href="schedules.html" class="w-10 h-10 rounded-full glass-dark flex items-center justify-center hover:bg-white/20 hover:scale-105 transition-all text-gray-300 hover:text-white" title="Back to Schedules" aria-label="Back to Schedules">
+                    <i class="fa-solid fa-table text-xl"></i>
+                </a>
+            </div>
+
+            <div class="glass-dark rounded-3xl p-5 relative overflow-hidden group">
+                <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-amber-400 to-amber-600"></div>
+
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p id="tripBusBadge" class="text-xs text-amber-400 font-semibold uppercase tracking-widest mb-1 opacity-80">Sample departure · Bus ABC1234</p>
+                        <h2 id="tripRouteHeading" class="text-xl md:text-2xl font-bold flex items-center gap-3">
+                            Kuala Lumpur
+                            <i class="fa-solid fa-arrow-right text-amber-500 text-xl animate-arrow"></i>
+                            Johor Bahru
+                        </h2>
+                    </div>
+                    <div class="text-right hidden sm:block transform group-hover:rotate-12 transition-transform duration-500">
+                        <div class="bg-white/10 border border-white/10 rounded-xl px-4 py-2 shadow-lg">
+                            <i class="fa-solid fa-couch text-amber-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-6 mt-4 pt-4 border-t border-white/10 text-xs text-gray-300">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-white/5 p-1.5 rounded-lg"><i class="fa-solid fa-calendar text-amber-500"></i></div>
+                        <span id="tripDateDisplay" class="font-medium">1 Jun 2026</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="bg-white/5 p-1.5 rounded-lg"><i class="fa-solid fa-clock text-amber-500"></i></div>
+                        <span id="tripTimeDisplay" class="font-medium">08:00 AM</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="bg-white/5 p-1.5 rounded-lg"><i class="fa-solid fa-user text-amber-500"></i></div>
+                        <span id="tripPaxDisplay" class="font-medium text-white">1 Pax</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-2">
+                <div class="bg-black/60 backdrop-blur-md rounded-full px-5 py-2 border border-white/10 text-xs font-medium text-gray-300 flex items-center gap-2.5 shadow-lg">
+                    <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-white/40 border border-white/60 inline-block"></span> Available</span>
+                    <span class="text-gray-500">•</span>
+                    <span class="text-amber-400">Selected</span>
+                    <span class="text-gray-500">•</span>
+                    <span class="flex items-center gap-1.5 text-red-400"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> Reserved &amp; Locked</span>
+                </div>
+            </div>
+        </div>
+
+        <form id="seat-preview" action="BookingServlet" method="post" aria-labelledby="seat-preview-title" class="w-full max-w-2xl mx-auto mt-auto pointer-events-auto glass-dark rounded-t-3xl p-5 space-y-3">
+            <input type="hidden" name="action" value="bookSeat">
+            <input type="hidden" name="tripId" value="1">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="seat-preview-title" class="text-lg font-bold">Seat Reservation Preview</h2>
+                <p class="text-sm text-gray-300">Fare <strong class="text-white">RM 35.00</strong></p>
+            </div>
+
+            <fieldset>
+                <legend class="text-sm font-bold mb-2">
+                    <span class="seat-preview-before">Choose a seat</span>
+                    <span class="seat-preview-after">Reserved seat</span>
+                </legend>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="seat-choice">
+                        <input type="radio" name="seatNumber" value="1A" id="seat-1A">
+                        <span>1A</span>
+                    </label>
+                    <label class="seat-choice">
+                        <input type="radio" name="seatNumber" value="1B" id="seat-1B">
+                        <span>1B</span>
+                    </label>
+                    <label class="seat-choice">
+                        <input type="radio" name="seatNumber" value="1C" id="seat-1C" checked>
+                        <span>1C</span>
+                    </label>
+                    <label class="seat-choice">
+                        <input type="radio" name="seatNumber" value="2A" id="seat-2A">
+                        <span>2A</span>
+                    </label>
+                    <label class="seat-choice">
+                        <input type="radio" name="seatNumber" value="2C" id="seat-2C">
+                        <span>2C</span>
+                    </label>
+                    <label class="seat-choice">
+                        <input type="radio" name="seatNumber" value="3B" id="seat-3B">
+                        <span>3B</span>
+                    </label>
+                    <label class="seat-choice">
+                        <input type="radio" name="seatNumber" value="3C" id="seat-3C">
+                        <span>3C</span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <div class="seat-preview-before flex flex-wrap items-center justify-between gap-3">
+                <p class="text-sm font-bold text-emerald-400">Status: Available</p>
+                <a href="#seat-confirmed" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2 rounded-xl font-bold">Confirm Seat</a>
+            </div>
+
+            <div id="seat-confirmed" tabindex="-1" class="seat-preview-after">
+                <p class="text-sm font-bold text-red-400"><i class="fa-solid fa-lock" aria-hidden="true"></i> Status: Reserved &amp; Locked</p>
+                <p class="mt-1 text-sm text-gray-300">Booking confirmed in this preview. The selected seat is locked in the cabin map.</p>
+                <div class="mt-3 flex flex-wrap items-center gap-4">
+                    <a href="tracking.html" class="text-amber-300 underline text-sm">View Tracking Preview</a>
+                    <a href="#seat-preview" class="text-gray-300 underline text-sm">Reset Preview</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

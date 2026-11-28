@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth page-home">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBus | Travel Freely Across Malaysia</title>
+
+    <!-- Google Fonts: Poppins for headings, Inter for body -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    
+    <link rel="stylesheet" href="assets/css/easybus.css">
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased font-sans selection:bg-accent selection:text-white">
+
+    <!-- Navigation Bar -->
+    <nav class="absolute w-full z-40 transition-all duration-300 bg-transparent border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="index.html" class="flex-shrink-0 flex items-center cursor-pointer hover:opacity-90 transition">
+                    <i class="fa-solid fa-bus-simple text-3xl text-accent mr-2"></i>
+                    <span class="font-heading font-bold text-2xl text-white tracking-tight">Easy<span class="text-accent">Bus</span></span>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex space-x-5 items-center">
+                    <a href="index.html" class="text-white hover:text-accent transition-colors font-medium">Home</a>
+                    <a href="#destinations" class="text-white hover:text-accent transition-colors font-medium">Destinations</a>
+                    <a href="schedules.html" class="text-white hover:text-accent transition-colors font-medium">Schedules</a>
+                    <a href="account-settings.html" class="text-white hover:text-accent transition-colors font-medium flex items-center gap-1.5"><i class="fa-solid fa-user-gear text-xs text-accent"></i> <span>Account Settings</span></a>
+                    <a href="tracking.html" class="text-white hover:text-accent transition-colors font-medium">Tracking Preview</a>
+                    <a href="#features" class="text-white hover:text-accent transition-colors font-medium">Features</a>
+                    </div>
+
+                <!-- Auth Buttons (Desktop) -->
+                <div id="navAuthArea" class="hidden lg:flex items-center space-x-4">
+                    <a href="#login" class="text-white font-medium hover:text-accent transition-colors cursor-pointer">
+                        Log In
+                    </a>
+                    <!-- Trigger for Function 3: Passenger Registration Form Modal -->
+                    <a href="#register" class="bg-accent hover:bg-accentHover text-white px-5 py-2.5 rounded-full font-medium transition-colors shadow-lg shadow-accent/30 cursor-pointer flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus text-sm"></i>
+                        <span>Sign Up</span>
+                    </a>
+                </div>
+
+            </div>
+            <details class="lg:hidden pb-4 text-white">
+                <summary class="cursor-pointer font-semibold">Menu</summary>
+                <div class="flex flex-wrap gap-4 pt-3 text-sm">
+                    <a href="schedules.html">Schedules</a>
+                    <a href="tracking.html">Tracking Preview</a>
+                    <a href="account-settings.html">Account Settings</a>
+                    <a href="#login">Log In</a>
+                    <a href="#register">Sign Up</a>
+                </div>
+            </details>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-48 lg:pt-48 lg:pb-64 hero-pattern flex items-center justify-center text-center px-4">
+        <div class="max-w-4xl mx-auto relative z-10">
+            <span class="block text-accent font-bold tracking-wider uppercase mb-3 text-sm md:text-base">Explore Malaysia, Ride Your Freedom</span>
+            <h1 class="text-4xl md:text-6xl lg:text-7xl font-heading font-bold text-white leading-tight mb-6 drop-shadow-lg">
+                Travel Freely Across Malaysia with EasyBus
+            </h1>
+            <p class="text-lg md:text-xl text-gray-200 mb-10 drop-shadow max-w-2xl mx-auto">
+                Flexible routes, reliable transport, and seamless bookings. Start your journey today with just a few clicks.
+            </p>
+            <div class="flex items-center justify-center gap-4 flex-wrap">
+                <a href="#register" class="bg-accent hover:bg-accentHover text-white px-6 py-3 rounded-xl font-bold shadow-xl shadow-accent/30 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Register New Passenger</span>
+                </a>
+                <a href="schedules.html" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-sm px-6 py-3 rounded-xl font-semibold transition">
+                    View Schedules
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Widget (Overlapping Hero) -->
+    <section class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-32 lg:-mt-24 mb-20">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 lg:p-8 border border-gray-100">
+
+            <h2 class="text-xl font-bold text-primary mb-2">Find a Trip</h2>
+            <p class="text-sm text-gray-600 mb-5">Search available bus routes or browse sample schedules.</p>
+            <form action="ScheduleServlet" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end" method="get">
+                <input type="hidden" name="view" value="passenger">
+
+                <!-- From -->
+                <div class="relative">
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">From</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-location-dot text-gray-400"></i>
+                        </div>
+                        <input type="text" id="searchOrigin" name="from" placeholder="Leaving from..." value="TBS Kuala Lumpur" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primaryLight focus:border-primaryLight outline-none transition-all text-sm font-medium">
+                    </div>
+                </div>
+
+                <!-- To -->
+                <div class="relative">
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">To</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-location-dot text-accent"></i>
+                        </div>
+                        <input type="text" id="searchDestination" name="to" placeholder="Going to..." value="Penang Sentral" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primaryLight focus:border-primaryLight outline-none transition-all text-sm font-medium">
+                    </div>
+                </div>
+
+                <!-- Departure Date -->
+                <div class="relative">
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Departure Date</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-regular fa-calendar-days text-gray-400"></i>
+                        </div>
+                        <input type="date" id="searchDepartureDate" name="date" value="2026-06-01" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primaryLight focus:border-primaryLight outline-none transition-all text-sm font-medium text-gray-700">
+                    </div>
+                </div>
+
+                <!-- Return Date (optional) -->
+                <div id="return-date-container" class="relative">
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Return Date</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-regular fa-calendar-days text-gray-400"></i>
+                        </div>
+                        <input type="date" id="return-date" name="returnDate" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primaryLight focus:border-primaryLight outline-none transition-all text-sm font-medium text-gray-700">
+                    </div>
+                </div>
+
+                <!-- Passengers (Pax) -->
+                <div class="relative">
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Passengers</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-user-group text-gray-400"></i>
+                        </div>
+                        <select id="searchPassengers" name="pax" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primaryLight focus:border-primaryLight outline-none transition-all text-sm font-medium text-gray-700 bg-white cursor-pointer">
+                            <option value="1" selected>1 Pax</option>
+                            <option value="2">2 Pax</option>
+                            <option value="3">3 Pax</option>
+                            <option value="4">4 Pax</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Search Button -->
+                <div>
+                    <button type="submit" class="w-full bg-accent hover:bg-accentHover text-white font-medium py-3 px-4 rounded-lg transition-colors shadow-lg shadow-accent/30 flex items-center justify-center space-x-2 cursor-pointer"><span>View Schedules</span></button>
+                </div>
+
+            </form>
+        </div>
+    </section>
+
+    <!-- Popular Destinations Section -->
+    <section id="destinations" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-end mb-8">
+            <div>
+                <span class="text-accent font-semibold tracking-wider uppercase text-sm">Top Routes</span>
+                <h2 class="text-3xl font-heading font-bold text-primary mt-1">Popular Destinations</h2>
+            </div>
+            <a href="schedules.html" class="text-primary hover:text-accent font-semibold flex items-center gap-1 transition-colors">
+                View all routes <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            <!-- Card 1 -->
+            <div class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 image-zoom border border-gray-100 group">
+                <div class="h-56 overflow-hidden relative">
+                    <img src="https://images.unsplash.com/photo-1596422846543-75c6fc197f07?q=80&w=2000&auto=format&fit=crop" alt="Penang" class="w-full h-full object-cover transition-transform duration-500">
+                    <span class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-primary text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Top Choice</span>
+                </div>
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-xl font-bold text-gray-800">Kuala Lumpur to Penang</h3>
+                    </div>
+                    <div class="flex items-center gap-4 text-sm text-gray-500 mb-4">
+                        <span class="flex items-center gap-1"><i class="fa-regular fa-clock text-accent"></i> 4h 30m</span>
+                        <span class="flex items-center gap-1"><i class="fa-solid fa-wifi text-accent"></i> Free WiFi</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
+                        <div class="text-gray-500 text-sm">From <span class="text-xl font-bold text-primary block">RM 38.00</span></div>
+                        <a href="schedules.html" class="text-accent font-semibold group-hover:text-primary transition-colors flex items-center gap-2 cursor-pointer">View Schedules <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 image-zoom border border-gray-100 group">
+                <div class="h-56 overflow-hidden relative">
+                    <img src="https://images.unsplash.com/photo-1609949279531-cf48d64bed89?q=80&w=2000&auto=format&fit=crop" alt="Melaka" class="w-full h-full object-cover transition-transform duration-500">
+                </div>
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-xl font-bold text-gray-800">Johor Bahru to Melaka</h3>
+                    </div>
+                    <div class="flex items-center gap-4 text-sm text-gray-500 mb-4">
+                        <span class="flex items-center gap-1"><i class="fa-regular fa-clock text-accent"></i> 3h 15m</span>
+                        <span class="flex items-center gap-1"><i class="fa-solid fa-wifi text-accent"></i> Free WiFi</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
+                        <div class="text-gray-500 text-sm">From <span class="text-xl font-bold text-primary block">RM 22.00</span></div>
+                        <a href="schedules.html" class="text-accent font-semibold group-hover:text-primary transition-colors flex items-center gap-2 cursor-pointer">View Schedules <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 image-zoom border border-gray-100 group">
+                <div class="h-56 overflow-hidden relative">
+                    <img src="https://images.unsplash.com/photo-1528644498305-65c2763f03a6?q=80&w=2000&auto=format&fit=crop" alt="Ipoh" class="w-full h-full object-cover transition-transform duration-500">
+                </div>
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-xl font-bold text-gray-800">Kuala Lumpur to Ipoh</h3>
+                    </div>
+                    <div class="flex items-center gap-4 text-sm text-gray-500 mb-4">
+                        <span class="flex items-center gap-1"><i class="fa-regular fa-clock text-accent"></i> 2h 45m</span>
+                        <span class="flex items-center gap-1"><i class="fa-solid fa-bolt text-accent"></i> Express</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
+                        <div class="text-gray-500 text-sm">From <span class="text-xl font-bold text-primary block">RM 25.00</span></div>
+                        <a href="schedules.html" class="text-accent font-semibold group-hover:text-primary transition-colors flex items-center gap-2 cursor-pointer">View Schedules <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Interactive Features Section -->
+    <section id="features" class="py-16 bg-white border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-heading font-bold text-primary mb-4">Why Choose EasyBus?</h2>
+                <p class="text-gray-500 max-w-2xl mx-auto">We provide a seamless and secure ticketing experience to ensure your journey is hassle-free from start to finish.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 text-center">
+                <!-- Feature 1 -->
+                <div class="p-6 rounded-2xl hover:bg-gray-50 transition-colors">
+                    <div class="w-20 h-20 mx-auto bg-blue-50 text-primary rounded-full flex items-center justify-center text-3xl mb-6 shadow-sm">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Instant Booking</h3>
+                    <p class="text-gray-500">Get your e-tickets instantly via email or SMS. No printing required, just show and go.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="p-6 rounded-2xl hover:bg-gray-50 transition-colors">
+                    <div class="w-20 h-20 mx-auto bg-blue-50 text-primary rounded-full flex items-center justify-center text-3xl mb-6 shadow-sm">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Secure Payments</h3>
+                    <p class="text-gray-500">Your transactions are protected with industry-leading encryption. Pay via FPX, Card, or E-wallet.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="p-6 rounded-2xl hover:bg-gray-50 transition-colors">
+                    <div class="w-20 h-20 mx-auto bg-blue-50 text-primary rounded-full flex items-center justify-center text-3xl mb-6 shadow-sm">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Real-time Tracking</h3>
+                    <p class="text-gray-500">Preview the route, vehicle location, and estimated arrival time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- PASSENGER REGISTRATION FORM MODAL (FUNCTION 3: CREATE PASSENGER ACCOUNT) -->
+    <!-- ========================================================================= -->
+    <section id="register" aria-labelledby="register-title" class="mx-auto max-w-md px-4 my-10">
+        <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+
+            <!-- Top Gradient Accent Bar -->
+            <div class="h-2 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 w-full"></div>
+
+            <!-- Modal Header -->
+            <div class="p-6 pb-4 flex items-center justify-between border-b border-gray-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 flex items-center justify-center font-bold text-xl shadow-lg shadow-amber-500/25">
+                        <i id="modalHeaderIcon" class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <div>
+                        <h2 id="register-title" class="font-heading font-extrabold text-xl text-gray-900 tracking-tight">Passenger Registration</h2>
+                        <p id="modalSubheading" class="text-xs text-gray-500 font-medium">Create your account to book &amp; track trips</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Registration Form (Matching Storyboard 4.1 Function 3 Specifications) -->
+            <form id="passengerRegisterForm" action="PassengerServlet" method="post" class="p-6 space-y-4">
+                <input type="hidden" name="action" value="register">
+
+                <!-- 1. Full Name Field -->
+                <div id="fieldGroupFullName">
+                    <label for="regFullName" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Full Name</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                            <i class="fa-regular fa-user"></i>
+                        </span>
+                        <input type="text" id="regFullName" name="fullName" required placeholder="e.g. Ali bin Abu" value="Ali bin Abu"
+                            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition bg-gray-50/50 focus:bg-white text-gray-900 font-medium placeholder-gray-400">
+                    </div>
+                </div>
+
+                <!-- 2. Email Address Field -->
+                <div>
+                    <label for="regEmail" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Email Address</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                            <i class="fa-regular fa-envelope"></i>
+                        </span>
+                        <input type="email" id="regEmail" name="email" required placeholder="e.g. ali@example.com" value="ali@example.com"
+                            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition bg-gray-50/50 focus:bg-white text-gray-900 font-medium placeholder-gray-400">
+                    </div>
+                </div>
+
+                <!-- 3. Contact Phone Field -->
+                <div id="fieldGroupPhone">
+                    <label for="regPhone" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Contact Phone</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                            <i class="fa-solid fa-phone"></i>
+                        </span>
+                        <input type="tel" id="regPhone" name="phone" required placeholder="e.g. 011-12345678" value="011-12345678"
+                            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition bg-gray-50/50 focus:bg-white text-gray-900 font-medium placeholder-gray-400">
+                    </div>
+                </div>
+
+                <!-- 4. Password Field (with toggle show/hide) -->
+                <div>
+                    <label for="regPassword" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="regPassword" name="password" autocomplete="new-password" required placeholder="Create a strong password"
+                            class="w-full pl-10 pr-11 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition bg-gray-50/50 focus:bg-white text-gray-900 font-medium placeholder-gray-400">
+
+                    </div>
+                </div>
+
+                <!-- 5. Terms Agreement Checkbox -->
+                <div id="fieldGroupTerms" class="flex items-start gap-2.5 pt-1">
+                    <input type="checkbox" id="regTerms" name="terms" required class="mt-0.5 h-4 w-4 rounded border-gray-300 text-amber-500 focus:ring-amber-400 cursor-pointer">
+                    <label for="regTerms" class="text-xs text-gray-600 leading-tight cursor-pointer select-none">
+                        I agree to the terms of service and privacy policy.
+                    </label>
+                </div>
+
+                <!-- 6. Action Button -->
+                <button type="submit" id="submitRegBtn" class="w-full mt-3 py-3 px-5 bg-accent hover:bg-accentHover text-white font-bold rounded-xl shadow-lg shadow-accent/30 transition-all duration-200 transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                    <i id="submitRegIcon" class="fa-solid fa-user-check"></i>
+                    <span id="submitRegText">Create Account</span>
+                </button>
+
+            </form>
+
+            <!-- Modal Footer Link / Mode Switcher -->
+            <div class="p-4 bg-gray-50 border-t border-gray-100 text-center text-xs text-gray-600">
+                <span id="authSwitchPrompt">Already have an account?</span>
+                <a href="#login" id="switchAuthLink" class="text-primary font-bold hover:underline cursor-pointer ml-1">
+                    Log in here
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- ========================================================================= -->
+    <section id="login" aria-labelledby="login-title" class="mx-auto max-w-md px-4 my-10">
+        <form action="PassengerServlet" method="post" class="bg-white rounded-3xl shadow-xl border border-gray-100 p-6 space-y-4">
+            <input type="hidden" name="action" value="login">
+            <h2 id="login-title" class="font-heading font-bold text-xl text-gray-900">Passenger Log In</h2>
+            <label class="block text-sm font-semibold">Email
+                <input type="email" name="email" autocomplete="username" required class="block w-full mt-1 p-2.5 border border-gray-300 rounded-xl">
+            </label>
+            <label class="block text-sm font-semibold">Password
+                <input type="password" name="password" autocomplete="current-password" required class="block w-full mt-1 p-2.5 border border-gray-300 rounded-xl">
+            </label>
+            <button type="submit" class="bg-accent text-slate-950 rounded-xl px-5 py-2.5 font-bold cursor-pointer">Log In</button>
+            <a href="#register" class="inline-block text-sm text-primary font-semibold ml-3">Create an account</a>
+        </form>
+    </section>
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-12 border-t-4 border-accent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center md:text-left flex flex-col md:flex-row justify-between items-center gap-6">
+            <div>
+                <div class="flex items-center justify-center md:justify-start mb-4">
+                    <i class="fa-solid fa-bus-simple text-2xl text-accent mr-2"></i>
+                    <span class="font-heading font-bold text-xl text-white tracking-tight">Easy<span class="text-accent">Bus</span></span>
+                </div>
+                <p class="text-blue-200 text-sm max-w-sm">Delivering convenient, reliable, and comfortable bus travels across Malaysia. Your journey begins here.</p>
+            </div>
+
+            <div class="text-blue-200 text-sm space-y-2 text-center md:text-right">
+                <div class="flex items-center justify-center md:justify-end gap-3 flex-wrap text-xs">
+                    <a href="schedule-list.html" class="hover:text-amber-400 transition">Admin Portal</a>
+                    <span>&bull;</span>
+                    <a href="tracking.html" class="hover:text-amber-400 transition">Tracking Preview</a>
+                </div>
+                <p>&copy; 2026 EasyBus Malaysia. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

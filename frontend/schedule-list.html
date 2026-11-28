@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" class="page-schedule-list">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBus - Admin Schedule Management</title>
+    
+    <link rel="stylesheet" href="assets/css/easybus.css">
+    <script src="assets/js/record-action.js" defer></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="flex flex-col justify-between items-center min-h-screen p-4 sm:p-6 md:p-10 text-slate-100 selection:bg-amber-500 selection:text-slate-900">
+
+    <!-- MAIN CONTAINER -->
+    <main class="w-full max-w-5xl my-auto">
+
+        <!-- DARK GLASS CONTAINER CARD -->
+        <div class="glass-card rounded-2xl overflow-hidden p-6 sm:p-8">
+
+            <!-- HEADER SECTION -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-slate-700/60">
+                <!-- EasyBus Brand Logo & Page Title -->
+                <a href="index.html" class="flex items-center gap-3 hover:opacity-90 transition">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/20">
+                        <i class="fa-solid fa-bus"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl font-extrabold text-white tracking-tight">Easy<span class="text-amber-400">Bus</span></span>
+                        </div>
+                        <h1 class="text-sm font-semibold text-slate-300">Admin Schedule Management</h1>
+                    </div>
+                </a>
+
+                <!-- Navigation -->
+                <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-end flex-wrap">
+                    <a href="index.html" class="inline-flex items-center gap-1.5 bg-slate-700/60 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-600 transition-all duration-150">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Home</span>
+                    </a>
+                    <a href="tracking.html" class="inline-flex items-center gap-1.5 bg-slate-700/60 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-600 transition-all duration-150">
+                        <i class="fa-solid fa-location-crosshairs text-amber-400"></i>
+                        <span>Tracking</span>
+                    </a>
+                    <a href="financial-dashboard.html" class="inline-flex items-center gap-1.5 bg-slate-700/60 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-600 transition-all duration-150" title="Daily Bookings & Revenue Summary Dashboard">
+                        <i class="fa-solid fa-chart-pie text-amber-400"></i>
+                        <span>Financials</span>
+                    </a>
+
+                    <!-- FUNCTION 3 (UPDATE): Admin Booking Management Panel Button -->
+                    <a href="booking-management.html"
+                        class="inline-flex items-center gap-2 bg-slate-700/60 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-600 transition-all duration-150 active:scale-95 cursor-pointer"
+                        title="Update Booking Payment & Execution Status (Function 3: Update)">
+                        <i class="fa-solid fa-receipt text-amber-400"></i>
+                        <span>Manage Bookings</span>
+                        <span id="pendingBadgeCount" class="bg-amber-500 text-slate-950 font-bold text-[10px] px-1.5 py-0.5 rounded-full">2 Pending</span>
+                    </a>
+
+                    <!-- FUNCTION 4 (CREATE): Onboard Fleet & Driver Button -->
+                    <a href="fleet-registration.html"
+                        class="inline-flex items-center gap-2 bg-slate-700/60 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-600 transition-all duration-150 active:scale-95 cursor-pointer"
+                        title="Onboard New Bus Vehicle & Register Driver (Function 4: Create)">
+                        <i class="fa-solid fa-van-shuttle text-amber-400"></i>
+                        <span>Onboard Fleet</span>
+                    </a>
+
+                    <!-- Add New Schedule Button (Amber) -->
+                    <a href="add-schedule.html"
+                        class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-amber-500/25 transition-all duration-150 active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-circle-plus"></i>
+                        <span>Add New Schedule</span>
+                    </a>
+
+                    <!-- View Reports Button (Dark Slate Pill) -->
+                    <a href="#reports"
+                        class="inline-flex items-center gap-2 bg-slate-700/60 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-slate-600 transition-all duration-150 active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-chart-simple text-amber-400"></i>
+                        <span>View Reports</span>
+                    </a>
+                </div>
+            </div>
+
+            <p class="my-4 text-sm text-slate-300">Manage upcoming departures and remove cancelled schedules.</p>
+            <p id="record-feedback" class="record-feedback" role="status" tabindex="-1" hidden></p>
+
+            <!-- BUS SCHEDULE LIST TABLE -->
+            <div class="overflow-x-auto rounded-xl border border-slate-700/60">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="table-header-glass text-slate-200 text-xs uppercase tracking-wider font-bold border-b border-slate-700/60">
+                            <th class="py-4 px-6">Bus Number</th>
+                            <th class="py-4 px-6">Route</th>
+                            <th class="py-4 px-6">Date</th>
+                            <th class="py-4 px-6">Time</th>
+                            <th class="py-4 px-6">Price</th>
+                            <th class="py-4 px-6">Status</th>
+                            <th class="py-4 px-6 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody" class="divide-y divide-slate-700/40 text-xs sm:text-sm font-medium">
+                        <!-- Data Row 1 -->
+                        <tr id="row-1" class="row-animate hover:bg-slate-700/30 transition-colors">
+                            <td class="py-4 px-6 font-bold text-white">ABC1234</td>
+                            <td class="py-4 px-6 text-slate-200">Kuala Lumpur → Johor Bahru</td>
+                            <td class="py-4 px-6 text-slate-300">2026-06-01</td>
+                            <td class="py-4 px-6 text-slate-300">08:00 AM</td>
+                            <td class="py-4 px-6 font-bold text-emerald-400">RM35.00</td>
+                            <td class="py-4 px-6">
+                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">Available</span>
+                            </td>
+                            <td class="py-4 px-6 text-center">
+                                <div class="inline-flex items-center gap-2">
+                                    <a href="edit-schedule.html"
+                                        class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition active:scale-95 cursor-pointer">
+                                        <i class="fa-regular fa-pen-to-square"></i> Edit
+                                    </a>
+                                    <button type="button" disabled title="Only cancelled schedules can be deleted" class="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow transition active:scale-95 cursor-pointer">
+                                        <i class="fa-regular fa-trash-can"></i> Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Data Row 2 -->
+                        <tr id="row-2" class="row-animate hover:bg-slate-700/30 transition-colors">
+                            <td class="py-4 px-6 font-bold text-white">XYZ5678</td>
+                            <td class="py-4 px-6 text-slate-200">Melaka → Johor Bahru</td>
+                            <td class="py-4 px-6 text-slate-300">2026-06-02</td>
+                            <td class="py-4 px-6 text-slate-300">02:30 PM</td>
+                            <td class="py-4 px-6 font-bold text-amber-400">RM18.00</td>
+                            <td class="py-4 px-6">
+                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40">Full</span>
+                            </td>
+                            <td class="py-4 px-6 text-center">
+                                <div class="inline-flex items-center gap-2">
+                                    <button type="button" disabled title="Editing this trip requires the Java servlet"
+                                        class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition active:scale-95 cursor-pointer">
+                                        <i class="fa-regular fa-pen-to-square"></i> Edit
+                                    </button>
+                                    <button type="button" disabled title="Only cancelled schedules can be deleted" class="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow transition active:scale-95 cursor-pointer">
+                                        <i class="fa-regular fa-trash-can"></i> Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Data Row 3 (DEF9012) -->
+                        <tr id="row-3" class="row-animate hover:bg-slate-700/30 transition-colors">
+                            <td class="py-4 px-6 font-bold text-white">DEF9012</td>
+                            <td class="py-4 px-6 text-slate-200">Kuala Lumpur → Penang</td>
+                            <td class="py-4 px-6 text-slate-300">2026-06-03</td>
+                            <td class="py-4 px-6 text-slate-300">09:15 AM</td>
+                            <td class="py-4 px-6 font-bold text-slate-200">RM45.00</td>
+                            <td class="py-4 px-6">
+                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-slate-600/40 text-slate-300 border border-slate-500/40">Cancelled</span>
+                            </td>
+                            <td class="py-4 px-6 text-center">
+                                <div class="inline-flex items-center gap-2">
+                                    <button type="button" disabled title="Editing this trip requires the Java servlet"
+                                        class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition active:scale-95 cursor-pointer">
+                                        <i class="fa-regular fa-pen-to-square"></i> Edit
+                                    </button>
+                                    <button id="record-action" type="button" aria-haspopup="dialog" data-count="reportOtherSchedules" class="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow transition active:scale-95 cursor-pointer">
+                                        <i class="fa-regular fa-trash-can"></i> Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <section id="reports" class="mt-8" aria-labelledby="operations-heading">
+        <div class="glass-card rounded-2xl w-full overflow-hidden border border-slate-700 shadow-2xl p-6" id="reportsModalCard">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center pb-4 border-b border-slate-700 text-white mb-5">
+                <div>
+                    <h2 id="operations-heading" class="font-bold text-xl flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-amber-400"></i> Operations Overview
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Fleet and schedule totals</p>
+                </div>
+            </div>
+
+            <!-- 3 Simple KPI Metric Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                <!-- Total Buses -->
+                <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700 text-center">
+                    <span class="text-xs text-slate-400 font-semibold block uppercase">Total Buses</span>
+                    <span class="text-3xl font-black text-amber-400 my-1 block" id="reportTotalBuses">3</span>
+                    <span class="text-[11px] text-slate-300 font-medium block">Active fleet vehicles:</span>
+                    <span class="text-[10px] text-amber-300 font-mono font-bold block mt-0.5" id="reportBusPlatesList">ABC1234, XYZ5678, DEF9012</span>
+                </div>
+
+                <!-- Available Schedules -->
+                <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700 text-center">
+                    <span class="text-xs text-slate-400 font-semibold block uppercase">Available Schedules</span>
+                    <span class="text-3xl font-black text-emerald-400 my-1 block" id="reportAvailableSchedules">1</span>
+                    <span class="text-[11px] text-slate-300 font-medium block">Active departures:</span>
+                    <span class="text-[10px] text-emerald-300 font-bold block mt-0.5">Open for booking</span>
+                </div>
+
+                <!-- Booked / Full / Other -->
+                <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700 text-center">
+                    <span class="text-xs text-slate-400 font-semibold block uppercase">Full or Cancelled</span>
+                    <span class="text-3xl font-black text-slate-300 my-1 block" id="reportOtherSchedules">2</span>
+                    <span class="text-[11px] text-slate-300 font-medium block">Closed for booking</span>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="flex items-center justify-between pt-3 border-t border-slate-700/60">
+                <a href="financial-dashboard.html" class="text-xs font-semibold text-amber-400 hover:text-amber-300 transition">
+                    View Financial Summary &rarr;
+                </a>
+            </div>
+        </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center text-slate-400 text-xs sm:text-sm mt-8 font-medium">
+            &copy; 2026 EasyBus System. All rights reserved.
+        </footer>
+
+    </main>
+
+    <dialog id="record-dialog" class="record-dialog" aria-labelledby="record-title" aria-describedby="record-description"
+            data-success="The schedule for bus DEF9012 was deleted.">
+        <p class="record-dialog-label">Schedule management</p>
+        <h2 id="record-title">Delete bus schedule?</h2>
+        <div class="record-dialog-summary">
+            <strong>Kuala Lumpur → Penang</strong>
+            <p>Bus DEF9012 · 3 Jun 2026, 9:15 AM · Cancelled</p>
+        </div>
+        <p id="record-description">This departure has no bookings. Deleting it will permanently remove it from the schedule.</p>
+        <form method="dialog" class="record-dialog-actions">
+            <button value="keep" class="record-button" autofocus>Keep schedule</button>
+            <button value="confirm" class="record-button record-button-danger">Delete schedule</button>
+        </form>
+    </dialog>
+
+</body>
+</html>
