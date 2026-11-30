@@ -228,26 +228,62 @@ public class ScheduleServlet extends HttpServlet {
         }
 
         if (dbError && tripOptions.isEmpty()) {
+            LocalDateTime now = LocalDateTime.now();
+            DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("HH:mm:ss");
+            LocalDateTime dep6 = now.minusMinutes(108);
+            LocalDateTime dep7 = now.minusMinutes(186);
+            LocalDateTime dep8 = now.minusMinutes(63);
+            LocalDateTime dep9 = now.minusMinutes(173);
+            LocalDateTime dep10 = now.minusMinutes(109);
+
+            tripOptions.add(buildTrackingTripMap(6, "Kuala Lumpur", "Johor Bahru", "WQA 7712",
+                    "Farid", "019-4455667", dep6.format(timeFmt), now.plusMinutes(132).format(timeFmt),
+                    "4 Hours", dep6.toLocalDate().toString(), "Available", true, now));
+            tripOptions.add(buildTrackingTripMap(7, "Kuala Lumpur", "Penang", "JRT 4408",
+                    "Suresh", "017-6677889", dep7.format(timeFmt), now.plusMinutes(114).format(timeFmt),
+                    "5 Hours", dep7.toLocalDate().toString(), "Available", false, now));
+            tripOptions.add(buildTrackingTripMap(8, "Melaka", "Johor Bahru", "PKN 8821",
+                    "Hafiz", "014-3344556", dep8.format(timeFmt), now.plusMinutes(117).format(timeFmt),
+                    "3 Hours", dep8.toLocalDate().toString(), "Delayed", false, now));
+            tripOptions.add(buildTrackingTripMap(9, "Johor Bahru", "Kuala Lumpur", "MCG 3105",
+                    "Daniel Tan", "018-7788990", dep9.format(timeFmt), now.plusMinutes(67).format(timeFmt),
+                    "4 Hours", dep9.toLocalDate().toString(), "Available", false, now));
+            tripOptions.add(buildTrackingTripMap(10, "Kuala Lumpur", "Kuantan", "BKL 6590",
+                    "Nadia", "011-5566778", dep10.format(timeFmt), now.plusMinutes(101).format(timeFmt),
+                    "3h 30m", dep10.toLocalDate().toString(), "Available", false, now));
+
+            LocalDate today = now.toLocalDate();
             tripOptions.add(buildTrackingTripMap(1, "Kuala Lumpur", "Johor Bahru", "ABC1234",
-                    "Ahmad", "012-3456789", "08:00:00", "12:00:00", "4 Hours", "2026-12-10", "Available", false));
+                    "Ahmad", "012-3456789", "08:00:00", "12:00:00", "4 Hours", today.plusDays(11).toString(), "Available", false, now));
             tripOptions.add(buildTrackingTripMap(2, "Melaka", "Johor Bahru", "XYZ5678",
-                    "Razak", "013-9876543", "10:30:00", "13:30:00", "3 Hours", "2026-12-11", "Available", false));
+                    "Razak", "013-9876543", "10:30:00", "13:30:00", "3 Hours", today.plusDays(12).toString(), "Available", false, now));
             tripOptions.add(buildTrackingTripMap(3, "Kuala Lumpur", "Penang", "DEF9012",
-                    "Lim", "016-2233445", "09:15:00", "14:15:00", "5 Hours", "2026-12-12", "Available", false));
+                    "Lim", "016-2233445", "09:15:00", "14:15:00", "5 Hours", today.plusDays(13).toString(), "Available", false, now));
         }
 
-        // Prioritize passenger's booked trips first in the dropdown
-        List<Map<String, String>> orderedOptions = new ArrayList<>();
+        // Prioritize live En Route trips first (booked before unbooked), then remaining trips
+        List<Map<String, String>> myEnRoute = new ArrayList<>();
+        List<Map<String, String>> otherEnRoute = new ArrayList<>();
+        List<Map<String, String>> myOther = new ArrayList<>();
+        List<Map<String, String>> remaining = new ArrayList<>();
         for (Map<String, String> opt : tripOptions) {
-            if ("true".equals(opt.get("isBookedByUser"))) {
-                orderedOptions.add(opt);
+            boolean isMine = "true".equals(opt.get("isBookedByUser"));
+            boolean isLive = "true".equals(opt.get("showLivePulse"));
+            if (isLive && isMine) {
+                myEnRoute.add(opt);
+            } else if (isLive) {
+                otherEnRoute.add(opt);
+            } else if (isMine) {
+                myOther.add(opt);
+            } else {
+                remaining.add(opt);
             }
         }
-        for (Map<String, String> opt : tripOptions) {
-            if (!"true".equals(opt.get("isBookedByUser"))) {
-                orderedOptions.add(opt);
-            }
-        }
+        List<Map<String, String>> orderedOptions = new ArrayList<>(tripOptions.size());
+        orderedOptions.addAll(myEnRoute);
+        orderedOptions.addAll(otherEnRoute);
+        orderedOptions.addAll(myOther);
+        orderedOptions.addAll(remaining);
 
         Map<String, String> selectedTrip = null;
         if (!orderedOptions.isEmpty()) {
@@ -749,16 +785,32 @@ public class ScheduleServlet extends HttpServlet {
                 busList.add(new Bus(2, "XYZ5678", VIP_COACH_SEATS));
                 busList.add(new Bus(3, "DEF9012", VIP_COACH_SEATS));
                 busList.add(new Bus(4, "VJE 9021", VIP_COACH_SEATS));
+                busList.add(new Bus(5, "WQA 7712", VIP_COACH_SEATS));
+                busList.add(new Bus(6, "JRT 4408", VIP_COACH_SEATS));
+                busList.add(new Bus(7, "PKN 8821", VIP_COACH_SEATS));
+                busList.add(new Bus(8, "MCG 3105", VIP_COACH_SEATS));
+                busList.add(new Bus(9, "BKL 6590", VIP_COACH_SEATS));
+                busList.add(new Bus(10, "CEH 2049", VIP_COACH_SEATS));
             }
             if (driverList.isEmpty()) {
                 driverList.add(new Driver(1, "Ahmad", "LIC-1001", "012-3456789"));
                 driverList.add(new Driver(2, "Razak", "LIC-1002", "013-9876543"));
                 driverList.add(new Driver(3, "Lim", "LIC-1003", "016-2233445"));
+                driverList.add(new Driver(4, "Farid", "LIC-1004", "019-4455667"));
+                driverList.add(new Driver(5, "Suresh", "LIC-1005", "017-6677889"));
+                driverList.add(new Driver(6, "Hafiz", "LIC-1006", "014-3344556"));
+                driverList.add(new Driver(7, "Daniel Tan", "LIC-1007", "018-7788990"));
+                driverList.add(new Driver(8, "Nadia", "LIC-1008", "011-5566778"));
             }
             if (routeList.isEmpty()) {
                 routeList.add(new Route(1, "Kuala Lumpur", "Johor Bahru", "4 Hours"));
                 routeList.add(new Route(2, "Melaka", "Johor Bahru", "3 Hours"));
                 routeList.add(new Route(3, "Kuala Lumpur", "Penang", "5 Hours"));
+                routeList.add(new Route(4, "Johor Bahru", "Kuala Lumpur", "4 Hours"));
+                routeList.add(new Route(5, "Penang", "Kuala Lumpur", "5 Hours"));
+                routeList.add(new Route(6, "Kuala Lumpur", "Melaka", "2 Hours"));
+                routeList.add(new Route(7, "Kuala Lumpur", "Ipoh", "2h 30m"));
+                routeList.add(new Route(8, "Kuala Lumpur", "Kuantan", "3h 30m"));
             }
         }
 
@@ -869,6 +921,22 @@ public class ScheduleServlet extends HttpServlet {
             highwaySub = "PLUS Highway (E2 Northbound)";
             midCheckpoint = "Seremban R&R";
             routeDirection = "north";
+        } else if ("Kuala Lumpur".equalsIgnoreCase(depKey) && "Ipoh".equalsIgnoreCase(arrKey)) {
+            highwaySub = "PLUS Highway (E1 Northbound)";
+            midCheckpoint = "Tapah R&R";
+            routeDirection = "north";
+        } else if ("Ipoh".equalsIgnoreCase(depKey) && "Kuala Lumpur".equalsIgnoreCase(arrKey)) {
+            highwaySub = "PLUS Highway (E1 Southbound)";
+            midCheckpoint = "Tapah R&R";
+            routeDirection = "south";
+        } else if ("Kuala Lumpur".equalsIgnoreCase(depKey) && "Kuantan".equalsIgnoreCase(arrKey)) {
+            highwaySub = "Karak & LPT Highway (E8 Eastbound)";
+            midCheckpoint = "Temerloh R&R";
+            routeDirection = "default";
+        } else if ("Kuantan".equalsIgnoreCase(depKey) && "Kuala Lumpur".equalsIgnoreCase(arrKey)) {
+            highwaySub = "Karak & LPT Highway (E8 Westbound)";
+            midCheckpoint = "Temerloh R&R";
+            routeDirection = "default";
         }
 
         LocalDate parsedDate = null;
@@ -996,24 +1064,24 @@ public class ScheduleServlet extends HttpServlet {
             }
             if ("Delayed".equalsIgnoreCase(resolvedStatus)) {
                 liveStatusLabel = "Delayed";
-                scheduleStatusDisplay = "Delayed (In Transit)";
+                scheduleStatusDisplay = "En Route (Delayed)";
                 badgeClass = "bg-amber-500/15 text-amber-200 border-amber-500/40";
                 statusTextClass = "text-amber-400";
                 pulseColorClass = "bg-amber-400";
                 markerFill = "#f59e0b";
                 progressBarColor = "#f59e0b";
                 speedDisplay = "64";
-                transitHeadline = "Delayed \u00b7 Near " + midCheckpoint;
+                transitHeadline = "Delayed En Route \u00b7 Near " + midCheckpoint;
             } else {
-                liveStatusLabel = "On Time";
-                scheduleStatusDisplay = "In Transit (On Time)";
+                liveStatusLabel = "En Route";
+                scheduleStatusDisplay = "En Route (On Time)";
                 badgeClass = "bg-emerald-500/20 text-emerald-400 border-emerald-500/40";
                 statusTextClass = "text-emerald-400";
                 pulseColorClass = "bg-emerald-400";
                 markerFill = "#10b981";
                 progressBarColor = "#10b981";
                 speedDisplay = "82";
-                transitHeadline = "In Transit \u00b7 Near " + midCheckpoint;
+                transitHeadline = "En Route \u00b7 Near " + midCheckpoint;
             }
             showLivePulse = "true";
             markerPos = "mid";
@@ -1046,11 +1114,11 @@ public class ScheduleServlet extends HttpServlet {
         m.put("progressPct", String.valueOf(progressPct));
 
         populateRouteGeometry(m, routeDirection, progressPct);
-        populateGeoRoute(m, depKey, arrKey);
+        populateGeoRoute(m, depKey, arrKey, progressPct);
         return m;
     }
 
-    private static void populateGeoRoute(Map<String, String> m, String depKey, String arrKey) {
+    private static void populateGeoRoute(Map<String, String> m, String depKey, String arrKey, int progressPct) {
         double[][] waypoints = null;
         int midIndex = -1;
 
@@ -1071,6 +1139,14 @@ public class ScheduleServlet extends HttpServlet {
         double[][] klMelaka = new double[][] {
             {3.0762, 101.7113}, {2.9400, 101.7800}, {2.7258, 101.9378},
             {2.3920, 102.1850}, {2.2750, 102.2880}, {2.2215, 102.2500}
+        };
+        double[][] klIpoh = new double[][] {
+            {3.0762, 101.7113}, {3.2200, 101.5800}, {3.6830, 101.5200},
+            {4.1980, 101.2650}, {4.6694, 101.0736}
+        };
+        double[][] klKuantan = new double[][] {
+            {3.0762, 101.7113}, {3.3500, 101.8800}, {3.4650, 102.0850},
+            {3.4506, 102.4176}, {3.6100, 102.8700}, {3.8295, 103.2980}
         };
 
         if ("Kuala Lumpur".equalsIgnoreCase(depKey) && "Johor Bahru".equalsIgnoreCase(arrKey)) {
@@ -1097,6 +1173,18 @@ public class ScheduleServlet extends HttpServlet {
         } else if ("Melaka".equalsIgnoreCase(depKey) && "Kuala Lumpur".equalsIgnoreCase(arrKey)) {
             waypoints = reverseWaypoints(klMelaka);
             midIndex = waypoints.length - 1 - 2;
+        } else if ("Kuala Lumpur".equalsIgnoreCase(depKey) && "Ipoh".equalsIgnoreCase(arrKey)) {
+            waypoints = klIpoh;
+            midIndex = 2;
+        } else if ("Ipoh".equalsIgnoreCase(depKey) && "Kuala Lumpur".equalsIgnoreCase(arrKey)) {
+            waypoints = reverseWaypoints(klIpoh);
+            midIndex = waypoints.length - 1 - 2;
+        } else if ("Kuala Lumpur".equalsIgnoreCase(depKey) && "Kuantan".equalsIgnoreCase(arrKey)) {
+            waypoints = klKuantan;
+            midIndex = 3;
+        } else if ("Kuantan".equalsIgnoreCase(depKey) && "Kuala Lumpur".equalsIgnoreCase(arrKey)) {
+            waypoints = reverseWaypoints(klKuantan);
+            midIndex = waypoints.length - 1 - 3;
         } else {
             double[] origin = findCityCoords(depKey);
             double[] dest = findCityCoords(arrKey);
@@ -1112,6 +1200,8 @@ public class ScheduleServlet extends HttpServlet {
             m.put("hasGeoRoute", "false");
             m.put("geoWaypoints", "");
             m.put("geoMidIndex", "-1");
+            m.put("busLat", "");
+            m.put("busLng", "");
             return;
         }
 
@@ -1123,9 +1213,47 @@ public class ScheduleServlet extends HttpServlet {
             sb.append(String.format(Locale.US, "%.4f,%.4f", waypoints[i][0], waypoints[i][1]));
         }
 
+        double[] busCoords = interpolateGeoPoint(waypoints, progressPct);
         m.put("hasGeoRoute", "true");
         m.put("geoWaypoints", sb.toString());
         m.put("geoMidIndex", String.valueOf(midIndex));
+        m.put("busLat", String.format(Locale.US, "%.4f", busCoords[0]));
+        m.put("busLng", String.format(Locale.US, "%.4f", busCoords[1]));
+    }
+
+    private static double[] interpolateGeoPoint(double[][] pts, int progressPct) {
+        int clampedPct = Math.max(0, Math.min(100, progressPct));
+        if (clampedPct <= 0) {
+            return new double[] { pts[0][0], pts[0][1] };
+        }
+        if (clampedPct >= 100) {
+            return new double[] { pts[pts.length - 1][0], pts[pts.length - 1][1] };
+        }
+
+        double[] segLen = new double[pts.length - 1];
+        double totalLen = 0.0;
+        for (int i = 0; i < pts.length - 1; i++) {
+            double d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+            segLen[i] = d;
+            totalLen += d;
+        }
+
+        double target = totalLen * (clampedPct / 100.0);
+        double acc = 0.0;
+        int segIdx = pts.length - 2;
+        double t = 1.0;
+        for (int i = 0; i < segLen.length; i++) {
+            if (acc + segLen[i] >= target) {
+                segIdx = i;
+                t = segLen[i] > 0.0 ? (target - acc) / segLen[i] : 0.0;
+                break;
+            }
+            acc += segLen[i];
+        }
+
+        double lat = pts[segIdx][0] + t * (pts[segIdx + 1][0] - pts[segIdx][0]);
+        double lng = pts[segIdx][1] + t * (pts[segIdx + 1][1] - pts[segIdx][1]);
+        return new double[] { lat, lng };
     }
 
     private static double[][] reverseWaypoints(double[][] pts) {
@@ -1336,26 +1464,49 @@ public class ScheduleServlet extends HttpServlet {
 
     private List<Trip> buildSampleTrips() {
         List<Trip> samples = new ArrayList<>();
-        Trip t1 = new Trip(1, "08:00:00", "12:00:00", 35.00, "2026-12-10", 1, 1, 1,
+        LocalDate today = LocalDate.now();
+
+        Trip t1 = new Trip(1, "08:00:00", "12:00:00", 35.00, today.plusDays(11).toString(), 1, 1, 1,
                 "Available", "ABC1234", "Kuala Lumpur", "Johor Bahru", "Ahmad");
         t1.setTotalSeat(VIP_COACH_SEATS);
         t1.setBookedSeatCount(2);
         t1.setAvailableSeatCount(20);
         samples.add(t1);
 
-        Trip t2 = new Trip(2, "10:30:00", "13:30:00", 18.00, "2026-12-11", 2, 2, 2,
+        Trip t2 = new Trip(2, "10:30:00", "13:30:00", 18.00, today.plusDays(12).toString(), 2, 2, 2,
                 "Available", "XYZ5678", "Melaka", "Johor Bahru", "Razak");
         t2.setTotalSeat(VIP_COACH_SEATS);
         t2.setBookedSeatCount(1);
         t2.setAvailableSeatCount(21);
         samples.add(t2);
 
-        Trip t3 = new Trip(3, "09:15:00", "14:15:00", 45.00, "2026-12-12", 3, 3, 3,
+        Trip t3 = new Trip(3, "09:15:00", "14:15:00", 45.00, today.plusDays(13).toString(), 3, 3, 3,
                 "Available", "DEF9012", "Kuala Lumpur", "Penang", "Lim");
         t3.setTotalSeat(VIP_COACH_SEATS);
         t3.setBookedSeatCount(1);
         t3.setAvailableSeatCount(21);
         samples.add(t3);
+
+        Trip t4 = new Trip(11, "09:00:00", "11:00:00", 16.00, today.plusDays(1).toString(), 10, 6, 4,
+                "Available", "CEH 2049", "Kuala Lumpur", "Melaka", "Farid");
+        t4.setTotalSeat(VIP_COACH_SEATS);
+        t4.setBookedSeatCount(0);
+        t4.setAvailableSeatCount(22);
+        samples.add(t4);
+
+        Trip t5 = new Trip(12, "08:30:00", "11:00:00", 25.00, today.plusDays(2).toString(), 5, 7, 5,
+                "Available", "WQA 7712", "Kuala Lumpur", "Ipoh", "Suresh");
+        t5.setTotalSeat(VIP_COACH_SEATS);
+        t5.setBookedSeatCount(0);
+        t5.setAvailableSeatCount(22);
+        samples.add(t5);
+
+        Trip t6 = new Trip(14, "13:30:00", "17:00:00", 28.00, today.plusDays(4).toString(), 9, 8, 8,
+                "Available", "BKL 6590", "Kuala Lumpur", "Kuantan", "Nadia");
+        t6.setTotalSeat(VIP_COACH_SEATS);
+        t6.setBookedSeatCount(0);
+        t6.setAvailableSeatCount(22);
+        samples.add(t6);
         return samples;
     }
 

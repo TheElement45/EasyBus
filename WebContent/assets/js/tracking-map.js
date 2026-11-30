@@ -33,6 +33,53 @@
         }).filter(Boolean);
     }
 
+    function parseOtherEnroute(raw) {
+        if (!raw) {
+            return [];
+        }
+        return raw.split(';').map(function (item) {
+            var parts = item.split('|');
+            if (parts.length !== 9) {
+                return null;
+            }
+            var lat = parseFloat(parts[7]);
+            var lng = parseFloat(parts[8]);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng) || !parts[0]) {
+                return null;
+            }
+            var fill = /^#[0-9a-fA-F]{6}$/.test(parts[6]) ? parts[6] : '#10b981';
+            return {
+                tripId: parts[0],
+                busNumber: parts[1],
+                depCity: parts[2],
+                arrCity: parts[3],
+                liveStatus: parts[4],
+                progressPct: parts[5],
+                markerFill: fill,
+                lat: lat,
+                lng: lng
+            };
+        }).filter(Boolean);
+    }
+
+    function createOtherBusMarkerElement(color) {
+        var wrap = document.createElement('div');
+        wrap.className = 'tracking-other-bus-pin';
+        wrap.style.setProperty('--pin-color', color);
+
+        var pulse = document.createElement('span');
+        pulse.className = 'tracking-other-bus-pulse';
+        wrap.appendChild(pulse);
+
+        var icon = document.createElement('i');
+        icon.className = 'fa-solid fa-bus';
+        icon.setAttribute('aria-hidden', 'true');
+        wrap.appendChild(icon);
+        return wrap;
+    }
+
+    var otherEnroute = parseOtherEnroute(container.dataset.otherEnroute || '');
+
     var waypoints = parseWaypoints(container.dataset.waypoints || '');
     var hasGeo = container.dataset.hasGeo === 'true';
 
@@ -167,7 +214,7 @@
     });
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    var darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    var darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_5hz2_1_5e6da1351de7b2e9ad4a7d06', {
         subdomains: 'abcd',
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
@@ -273,6 +320,28 @@
         icon: busIcon,
         zIndexOffset: 500
     }).bindPopup(buildPopupNode()).addTo(map);
+
+    otherEnroute.forEach(function (item) {
+        var otherIcon = L.divIcon({
+            className: 'tracking-other-bus-wrap',
+            html: createOtherBusMarkerElement(item.markerFill),
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+        });
+        var tooltipText = 'Bus ' + item.busNumber + ' · ' + item.depCity + ' → ' + item.arrCity
+            + ' · ' + item.liveStatus + ' (' + item.progressPct + '%) — Click to track';
+
+        L.marker([item.lat, item.lng], {
+            icon: otherIcon,
+            zIndexOffset: 250
+        }).bindTooltip(tooltipText, {
+            direction: 'top',
+            offset: [0, -14],
+            className: 'tracking-map-tooltip'
+        }).on('click', function () {
+            window.location.href = 'ScheduleServlet?view=tracking&tripId=' + encodeURIComponent(item.tripId);
+        }).addTo(map);
+    });
 
     var routeBounds = L.latLngBounds(waypoints);
     function fitRoute() {

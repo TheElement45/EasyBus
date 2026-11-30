@@ -29,12 +29,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EasyBus - Fleet Tracking</title>
-    <link rel="stylesheet" href="assets/css/easybus.css">
+    <link rel="stylesheet" href="assets/css/easybus.css?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
-    <script src="assets/js/tracking-map.js" defer></script>
+    <script src="assets/js/tracking-map.js?v=3" defer></script>
 </head>
 <body class="flex flex-col min-h-screen md:h-screen bg-slate-900 text-slate-100">
 
@@ -141,6 +141,41 @@
         String travelledStroke = isDelayed ? "#f59e0b" : "#10b981";
         String remainingStroke = isCancelled ? "#475569" : "#60a5fa";
         String progressLabel = isCancelled ? "Cancelled" : (isCompleted ? "100% Arrived" : (progressPct == 0 ? "Scheduled" : progressPct + "%"));
+
+        List<Map<String, String>> enRouteTrips = new ArrayList<>();
+        StringBuilder otherEnRouteSb = new StringBuilder();
+        for (Map<String, String> opt : tripOptions) {
+            if ("true".equals(opt.get("showLivePulse"))) {
+                enRouteTrips.add(opt);
+                String optId = opt.get("tripId");
+                String bLat = opt.get("busLat");
+                String bLng = opt.get("busLng");
+                if (optId != null && !optId.equals(tripId)
+                        && "true".equals(opt.get("hasGeoRoute"))
+                        && bLat != null && !bLat.isEmpty()
+                        && bLng != null && !bLng.isEmpty()) {
+                    if (otherEnRouteSb.length() > 0) {
+                        otherEnRouteSb.append(';');
+                    }
+                    String safeBus = opt.get("busNumber") != null ? opt.get("busNumber").replace("|", "").replace(";", "") : "";
+                    String safeDep = opt.get("depCity") != null ? opt.get("depCity").replace("|", "").replace(";", "") : "";
+                    String safeArr = opt.get("arrCity") != null ? opt.get("arrCity").replace("|", "").replace(";", "") : "";
+                    String safeSt = opt.get("liveStatusLabel") != null ? opt.get("liveStatusLabel").replace("|", "").replace(";", "") : "";
+                    String safePct = opt.get("progressPct") != null ? opt.get("progressPct").replace("|", "").replace(";", "") : "0";
+                    String safeFill = opt.get("markerFill") != null ? opt.get("markerFill").replace("|", "").replace(";", "") : "#10b981";
+                    otherEnRouteSb.append(optId).append('|')
+                                  .append(safeBus).append('|')
+                                  .append(safeDep).append('|')
+                                  .append(safeArr).append('|')
+                                  .append(safeSt).append('|')
+                                  .append(safePct).append('|')
+                                  .append(safeFill).append('|')
+                                  .append(bLat).append('|')
+                                  .append(bLng);
+                }
+            }
+        }
+        String otherEnRouteData = otherEnRouteSb.toString();
     %>
     <!-- MAIN TRACKING AREA -->
     <main class="flex flex-col md:flex-row flex-1 md:overflow-hidden relative">
@@ -157,9 +192,15 @@
                             <% for (Map<String, String> opt : tripOptions) {
                                 boolean isSel = tripId.equals(opt.get("tripId"));
                                 boolean isMine = "true".equals(opt.get("isBookedByUser"));
+                                boolean isOptLive = "true".equals(opt.get("showLivePulse"));
+                                String optStatus = opt.get("liveStatusLabel") != null ? opt.get("liveStatusLabel") : "Scheduled";
+                                String optPct = opt.get("progressPct") != null ? opt.get("progressPct") : "0";
+                                String optStatusTag = isOptLive
+                                        ? (("Delayed".equalsIgnoreCase(optStatus) ? "Delayed " : "En Route ") + optPct + "%")
+                                        : optStatus;
                             %>
                                 <option value="<%= HtmlUtil.esc(opt.get("tripId")) %>" <%= isSel ? "selected" : "" %>>
-                                    <%= isMine ? "[My] " : "" %>#<%= HtmlUtil.esc(opt.get("tripId")) %> &middot; <%= HtmlUtil.esc(opt.get("depCity")) %> &rarr; <%= HtmlUtil.esc(opt.get("arrCity")) %> &middot; <%= HtmlUtil.esc(opt.get("tripDate")) %> (<%= HtmlUtil.esc(opt.get("busNumber")) %>)
+                                    <%= isMine ? "[My] " : "" %>[<%= HtmlUtil.esc(optStatusTag) %>] #<%= HtmlUtil.esc(opt.get("tripId")) %> &middot; <%= HtmlUtil.esc(opt.get("depCity")) %> &rarr; <%= HtmlUtil.esc(opt.get("arrCity")) %> &middot; <%= HtmlUtil.esc(opt.get("tripDate")) %> (<%= HtmlUtil.esc(opt.get("busNumber")) %>)
                                 </option>
                             <% } %>
                         </select>
@@ -168,6 +209,28 @@
                         </noscript>
                     </div>
                 </form>
+                <% if (!enRouteTrips.isEmpty()) { %>
+                    <div class="tracking-enroute-strip">
+                        <div class="tracking-enroute-header">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span>En Route Now (<%= enRouteTrips.size() %>)</span>
+                        </div>
+                        <div class="tracking-enroute-list">
+                            <% for (Map<String, String> er : enRouteTrips) {
+                                String erId = er.get("tripId");
+                                boolean erSel = tripId.equals(erId);
+                                boolean erDelayed = "Delayed".equalsIgnoreCase(er.get("liveStatusLabel"));
+                                String pillClass = "tracking-enroute-pill" + (erSel ? " is-active" : "") + (erDelayed ? " is-delayed" : "");
+                            %>
+                                <a href="ScheduleServlet?view=tracking&tripId=<%= HtmlUtil.esc(erId) %>" class="<%= pillClass %>">
+                                    <strong><%= HtmlUtil.esc(er.get("busNumber")) %></strong>
+                                    <span>&middot; <%= HtmlUtil.esc(er.get("depCity")) %> &rarr; <%= HtmlUtil.esc(er.get("arrCity")) %></span>
+                                    <span>&middot; <%= HtmlUtil.esc(er.get("progressPct")) %>%</span>
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                <% } %>
                 <% if (trackingNotice != null) { %>
                     <p class="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] text-amber-200"><%= HtmlUtil.esc(trackingNotice) %></p>
                 <% } %>
@@ -330,7 +393,8 @@
              data-driver-name="<%= HtmlUtil.esc(driverName) %>"
              data-live-status="<%= HtmlUtil.esc(liveStatusLabel) %>"
              data-speed="<%= HtmlUtil.esc(speedDisplay) %>"
-             data-progress-label="<%= HtmlUtil.esc(progressLabel) %>">
+             data-progress-label="<%= HtmlUtil.esc(progressLabel) %>"
+             data-other-enroute="<%= HtmlUtil.esc(otherEnRouteData) %>">
 
             <div class="absolute inset-x-0 top-0 px-4 pt-4 flex flex-wrap items-center justify-between gap-2 tracking-map-overlay pointer-events-none">
                 <h2 class="pointer-events-auto bg-slate-900/90 backdrop-blur-md border border-slate-700 px-3 py-1.5 rounded-full text-xs font-bold text-slate-200 uppercase tracking-wider shadow">
