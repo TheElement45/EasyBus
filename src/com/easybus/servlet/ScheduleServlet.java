@@ -542,6 +542,8 @@ public class ScheduleServlet extends HttpServlet {
             request.getSession().removeAttribute("scheduleFormDraft");
             response.sendRedirect("ScheduleServlet?added=1");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] ScheduleServlet.handleAddSchedule failed: " + e.getMessage());
+            e.printStackTrace();
             saveScheduleDraft(request.getSession(), "add", 0, request);
             response.sendRedirect("ScheduleServlet?view=add&error=db");
         }
@@ -632,6 +634,8 @@ public class ScheduleServlet extends HttpServlet {
                 response.sendRedirect("ScheduleServlet?updated=1");
             }
         } catch (SQLException e) {
+            System.err.println("[EasyBus] ScheduleServlet.handleUpdateSchedule failed: " + e.getMessage());
+            e.printStackTrace();
             saveScheduleDraft(request.getSession(), "edit", tripId, request);
             response.sendRedirect("ScheduleServlet?view=edit&tripId=" + tripId + "&error=db");
         }
@@ -664,6 +668,8 @@ public class ScheduleServlet extends HttpServlet {
             }
             response.sendRedirect("ScheduleServlet?deleted=1");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] ScheduleServlet.handleDeleteSchedule failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("ScheduleServlet?error=db");
         }
     }

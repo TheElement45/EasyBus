@@ -237,6 +237,8 @@ public class FleetServlet extends HttpServlet {
 
             response.sendRedirect("FleetServlet?busAdded=1");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] FleetServlet.handleAddBus failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("FleetServlet?error=db");
         }
     }
@@ -275,6 +277,8 @@ public class FleetServlet extends HttpServlet {
             }
             response.sendRedirect("FleetServlet?busUpdated=1");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] FleetServlet.handleUpdateBus failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("FleetServlet?error=db");
         }
     }
@@ -302,6 +306,8 @@ public class FleetServlet extends HttpServlet {
             }
             response.sendRedirect("FleetServlet?busRemoved=1");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] FleetServlet.handleRemoveBus failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("FleetServlet?error=db");
         }
     }
@@ -337,6 +343,8 @@ public class FleetServlet extends HttpServlet {
             }
             response.sendRedirect("FleetServlet?driverAdded=1");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] FleetServlet.handleAddDriver failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("FleetServlet?error=db");
         }
     }
@@ -375,6 +383,8 @@ public class FleetServlet extends HttpServlet {
             }
             response.sendRedirect("FleetServlet?driverUpdated=1");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] FleetServlet.handleUpdateDriver failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("FleetServlet?error=db");
         }
     }
@@ -402,6 +412,8 @@ public class FleetServlet extends HttpServlet {
             }
             response.sendRedirect("FleetServlet?driverRemoved=1");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] FleetServlet.handleRemoveDriver failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("FleetServlet?error=db");
         }
     }

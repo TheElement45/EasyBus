@@ -3,11 +3,19 @@
 <%
     Trip trip = (Trip) request.getAttribute("trip");
     if (trip == null) {
-        String tid = request.getParameter("tripId");
-        String px = request.getParameter("pax");
-        response.sendRedirect("BookingServlet?view=seats"
-                + (tid != null ? "&tripId=" + tid : "")
-                + (px != null ? "&pax=" + px : ""));
+        String tripParam = "";
+        String paxParam = "";
+        try {
+            int parsedTrip = Integer.parseInt(request.getParameter("tripId").trim());
+            if (parsedTrip > 0) tripParam = "&tripId=" + parsedTrip;
+        } catch (Exception ignored) {
+        }
+        try {
+            int parsedPax = Integer.parseInt(request.getParameter("pax").trim());
+            if (parsedPax >= 1 && parsedPax <= 5) paxParam = "&pax=" + parsedPax;
+        } catch (Exception ignored) {
+        }
+        response.sendRedirect("BookingServlet?view=seats" + tripParam + paxParam);
         return;
     }
 

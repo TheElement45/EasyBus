@@ -581,75 +581,87 @@ public class BookingServlet extends HttpServlet {
         String insertSeatSql = "INSERT INTO seat (Seat_Number, Seat_Status, Bus_ID) VALUES (?, 'Booked', ?)";
 
         try (Connection conn = DBConnection.getConnection()) {
-            double fare = 35.00;
-            int busId = 1;
-            String tripStatus = null;
-            String tripDate = null;
+            conn.setAutoCommit(false);
+            try {
+                double fare = 35.00;
+                int busId = 1;
+                String tripStatus = null;
+                String tripDate = null;
 
-            try (PreparedStatement ps = conn.prepareStatement(tripLookupSql)) {
-                ps.setInt(1, tripId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        fare = rs.getDouble("Fare");
-                        busId = rs.getInt("Bus_ID");
-                        tripStatus = rs.getString("Trip_Status");
-                        tripDate = rs.getString("Date");
-                    }
-                }
-            }
-
-            if (isPastTripDate(tripDate)) {
-                response.sendRedirect("BookingServlet?view=seats&tripId=" + tripId + "&pax=" + pax + "&error=expired");
-                return;
-            }
-            if (tripStatus == null || !"Available".equalsIgnoreCase(tripStatus)) {
-                response.sendRedirect("BookingServlet?view=seats&tripId=" + tripId + "&pax=" + pax + "&error=unavailable");
-                return;
-            }
-
-            for (String seatNumber : seatSet) {
-                try (PreparedStatement checkPs = conn.prepareStatement(checkBookedSql)) {
-                    checkPs.setInt(1, tripId);
-                    checkPs.setString(2, seatNumber);
-                    try (ResultSet rs = checkPs.executeQuery()) {
-                        if (rs.next() && rs.getInt(1) > 0) {
-                            response.sendRedirect("BookingServlet?view=seats&tripId=" + tripId + "&pax=" + pax + "&error=taken");
-                            return;
+                try (PreparedStatement ps = conn.prepareStatement(tripLookupSql)) {
+                    ps.setInt(1, tripId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            fare = rs.getDouble("Fare");
+                            busId = rs.getInt("Bus_ID");
+                            tripStatus = rs.getString("Trip_Status");
+                            tripDate = rs.getString("Date");
                         }
                     }
                 }
-            }
 
-            for (String seatNumber : seatSet) {
-                try (PreparedStatement ps = conn.prepareStatement(insertBookingSql)) {
-                    ps.setString(1, initialStatus);
-                    ps.setDouble(2, fare);
-                    ps.setInt(3, passengerId);
-                    ps.setInt(4, tripId);
-                    ps.setString(5, seatNumber);
-                    ps.setString(6, paymentMethod);
-                    ps.executeUpdate();
+                if (isPastTripDate(tripDate)) {
+                    rollbackQuietly(conn);
+                    response.sendRedirect("BookingServlet?view=seats&tripId=" + tripId + "&pax=" + pax + "&error=expired");
+                    return;
+                }
+                if (tripStatus == null || !"Available".equalsIgnoreCase(tripStatus)) {
+                    rollbackQuietly(conn);
+                    response.sendRedirect("BookingServlet?view=seats&tripId=" + tripId + "&pax=" + pax + "&error=unavailable");
+                    return;
                 }
 
-                int updated;
-                try (PreparedStatement ps = conn.prepareStatement(updateSeatSql)) {
-                    ps.setInt(1, busId);
-                    ps.setString(2, seatNumber);
-                    updated = ps.executeUpdate();
-                }
-
-                if (updated == 0) {
-                    try (PreparedStatement ps = conn.prepareStatement(insertSeatSql)) {
-                        ps.setString(1, seatNumber);
-                        ps.setInt(2, busId);
-                        ps.executeUpdate();
+                for (String seatNumber : seatSet) {
+                    try (PreparedStatement checkPs = conn.prepareStatement(checkBookedSql)) {
+                        checkPs.setInt(1, tripId);
+                        checkPs.setString(2, seatNumber);
+                        try (ResultSet rs = checkPs.executeQuery()) {
+                            if (rs.next() && rs.getInt(1) > 0) {
+                                rollbackQuietly(conn);
+                                response.sendRedirect("BookingServlet?view=seats&tripId=" + tripId + "&pax=" + pax + "&error=taken");
+                                return;
+                            }
+                        }
                     }
                 }
-            }
 
-            syncTripCapacityStatus(conn, tripId);
-            response.sendRedirect("BookingServlet?view=myBookings&booked=1");
+                for (String seatNumber : seatSet) {
+                    try (PreparedStatement ps = conn.prepareStatement(insertBookingSql)) {
+                        ps.setString(1, initialStatus);
+                        ps.setDouble(2, fare);
+                        ps.setInt(3, passengerId);
+                        ps.setInt(4, tripId);
+                        ps.setString(5, seatNumber);
+                        ps.setString(6, paymentMethod);
+                        ps.executeUpdate();
+                    }
+
+                    int updated;
+                    try (PreparedStatement ps = conn.prepareStatement(updateSeatSql)) {
+                        ps.setInt(1, busId);
+                        ps.setString(2, seatNumber);
+                        updated = ps.executeUpdate();
+                    }
+
+                    if (updated == 0) {
+                        try (PreparedStatement ps = conn.prepareStatement(insertSeatSql)) {
+                            ps.setString(1, seatNumber);
+                            ps.setInt(2, busId);
+                            ps.executeUpdate();
+                        }
+                    }
+                }
+
+                syncTripCapacityStatus(conn, tripId);
+                conn.commit();
+                response.sendRedirect("BookingServlet?view=myBookings&booked=1");
+            } catch (SQLException e) {
+                rollbackQuietly(conn);
+                throw e;
+            }
         } catch (SQLException e) {
+            System.err.println("[EasyBus] BookingServlet.handleBookSeat failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("BookingServlet?view=seats&tripId=" + tripId + "&pax=" + pax + "&error=db");
         }
     }
@@ -728,6 +740,8 @@ public class BookingServlet extends HttpServlet {
 
             response.sendRedirect(buildManageRedirect("updated=1", q, statusFilter, tripIdFilter));
         } catch (SQLException e) {
+            System.err.println("[EasyBus] BookingServlet.handleUpdateStatus failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect(buildManageRedirect("error=db", q, statusFilter, tripIdFilter));
         }
     }
@@ -817,6 +831,8 @@ public class BookingServlet extends HttpServlet {
             }
             response.sendRedirect(buildManageRedirect("bulkCompleted=" + updatedCount, q, statusFilter, tripIdFilter));
         } catch (SQLException e) {
+            System.err.println("[EasyBus] BookingServlet.handleBulkTripStatus failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect(buildManageRedirect("error=db", q, statusFilter, tripIdFilter));
         }
     }
@@ -832,32 +848,55 @@ public class BookingServlet extends HttpServlet {
         }
 
         int bookingId = parseIntOrDefault(request.getParameter("bookingId"), 0);
-        String lookupTripSql = "SELECT Trip_ID FROM booking WHERE Booking_ID = ? AND Passenger_ID = ?";
-        String updateSql = "UPDATE booking SET Booking_Status = 'Cancelled' WHERE Booking_ID = ? AND Passenger_ID = ?";
+        String lookupTripSql = "SELECT b.Trip_ID, b.Booking_Status, t.Date "
+                             + "FROM booking b JOIN trip t ON b.Trip_ID = t.Trip_ID "
+                             + "WHERE b.Booking_ID = ? AND b.Passenger_ID = ?";
+        String updateSql = "UPDATE booking SET Booking_Status = 'Cancelled' "
+                         + "WHERE Booking_ID = ? AND Passenger_ID = ? AND Booking_Status NOT IN ('Cancelled', 'Completed')";
 
         try (Connection conn = DBConnection.getConnection()) {
             int tripId = 0;
+            String currentStatus = null;
+            String tripDate = null;
+            boolean found = false;
             try (PreparedStatement ps = conn.prepareStatement(lookupTripSql)) {
                 ps.setInt(1, bookingId);
                 ps.setInt(2, logged.getPassengerId());
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
+                        found = true;
                         tripId = rs.getInt("Trip_ID");
+                        currentStatus = rs.getString("Booking_Status");
+                        tripDate = rs.getString("Date");
                     }
                 }
             }
 
+            if (!found || "Completed".equalsIgnoreCase(currentStatus)
+                    || "Cancelled".equalsIgnoreCase(currentStatus) || isPastTripDate(tripDate)) {
+                response.sendRedirect("BookingServlet?view=myBookings&error=cannotCancel");
+                return;
+            }
+
+            int updatedRows;
             try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
                 ps.setInt(1, bookingId);
                 ps.setInt(2, logged.getPassengerId());
-                ps.executeUpdate();
+                updatedRows = ps.executeUpdate();
             }
+            if (updatedRows <= 0) {
+                response.sendRedirect("BookingServlet?view=myBookings&error=cannotCancel");
+                return;
+            }
+
             syncSeatStatusForBooking(conn, bookingId, "Available");
             if (tripId > 0) {
                 syncTripCapacityStatus(conn, tripId);
             }
             response.sendRedirect("BookingServlet?view=myBookings&cancelled=1");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] BookingServlet.handleCancelBooking failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("BookingServlet?view=myBookings&error=db");
         }
     }
@@ -1057,6 +1096,15 @@ public class BookingServlet extends HttpServlet {
             return Integer.parseInt(value.trim());
         } catch (NumberFormatException e) {
             return defaultVal;
+        }
+    }
+
+    private void rollbackQuietly(Connection conn) {
+        if (conn != null) {
+            try {
+                conn.rollback();
+            } catch (SQLException ignored) {
+            }
         }
     }
 

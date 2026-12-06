@@ -140,19 +140,23 @@ public class PassengerServlet extends HttpServlet {
                 }
             }
 
-            HttpSession session = request.getSession();
-            session.removeAttribute("loggedAdmin");
-            session.removeAttribute("adminReturnUrl");
-            Passenger passenger = new Passenger(generatedId, fullName, email, phone, hashedPassword);
+            HttpSession existing = request.getSession(false);
+            String returnUrl = existing != null ? consumeReturnUrl(existing, "returnUrl") : null;
+            if (existing != null) {
+                existing.invalidate();
+            }
+            HttpSession session = request.getSession(true);
+            Passenger passenger = new Passenger(generatedId, fullName, email, phone, "");
             session.setAttribute("loggedPassenger", passenger);
 
-            String returnUrl = consumeReturnUrl(session, "returnUrl");
             if (returnUrl != null) {
                 response.sendRedirect(returnUrl);
             } else {
                 response.sendRedirect("ScheduleServlet?view=passenger&registered=1");
             }
         } catch (SQLException e) {
+            System.err.println("[EasyBus] PassengerServlet.handleRegister failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("index.jsp?auth=register&error=db");
         }
     }
@@ -172,13 +176,15 @@ public class PassengerServlet extends HttpServlet {
                 if (rs.next()) {
                     String stored = rs.getString("Passenger_Password");
                     if (PasswordUtil.matches(password, stored)) {
-                        HttpSession session = request.getSession();
-                        session.removeAttribute("loggedAdmin");
-                        session.removeAttribute("adminReturnUrl");
+                        HttpSession existing = request.getSession(false);
+                        String returnUrl = existing != null ? consumeReturnUrl(existing, "returnUrl") : null;
+                        if (existing != null) {
+                            existing.invalidate();
+                        }
+                        HttpSession session = request.getSession(true);
                         Passenger passenger = mapPassenger(rs);
                         session.setAttribute("loggedPassenger", passenger);
 
-                        String returnUrl = consumeReturnUrl(session, "returnUrl");
                         if (returnUrl != null) {
                             response.sendRedirect(returnUrl);
                         } else {
@@ -190,6 +196,8 @@ public class PassengerServlet extends HttpServlet {
             }
             response.sendRedirect("index.jsp?auth=login&error=invalid");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] PassengerServlet.handleLogin failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("index.jsp?auth=login&error=db");
         }
     }
@@ -230,6 +238,8 @@ public class PassengerServlet extends HttpServlet {
             }
             response.sendRedirect("admin-login.jsp?error=invalidAdmin");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] PassengerServlet.handleAdminLogin failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("admin-login.jsp?error=db");
         }
     }
@@ -287,7 +297,7 @@ public class PassengerServlet extends HttpServlet {
                 }
             }
 
-            String storedPassword = sessionPassenger.getPassengerPassword();
+            String storedPassword = "";
             try (PreparedStatement checkPs = conn.prepareStatement(checkSql)) {
                 checkPs.setInt(1, passengerId);
                 try (ResultSet rs = checkPs.executeQuery()) {
@@ -316,11 +326,13 @@ public class PassengerServlet extends HttpServlet {
                 ps.executeUpdate();
             }
 
-            Passenger updated = new Passenger(passengerId, fullName, email, phone, finalStoredPassword);
+            Passenger updated = new Passenger(passengerId, fullName, email, phone, "");
             session.setAttribute("loggedPassenger", updated);
 
             response.sendRedirect("PassengerServlet?updated=1");
         } catch (SQLException e) {
+            System.err.println("[EasyBus] PassengerServlet.handleUpdateProfile failed: " + e.getMessage());
+            e.printStackTrace();
             response.sendRedirect("PassengerServlet?error=db");
         }
     }
@@ -349,7 +361,7 @@ public class PassengerServlet extends HttpServlet {
                 rs.getString("Passenger_Name"),
                 rs.getString("Passenger_Email"),
                 rs.getString("Passenger_PhoneNum"),
-                rs.getString("Passenger_Password"));
+                "");
     }
 
     private String trimOrEmpty(String value) {

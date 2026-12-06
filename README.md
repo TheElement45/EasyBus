@@ -18,14 +18,16 @@ Group Project/
 ├── lib/
 │   └── servlet-api.jar        # Compile-time Tomcat 9 Servlet API jar for Eclipse / javac
 ├── sql/
-│   └── easybus_db.sql         # MySQL / phpMyAdmin schema & sample data (7 ERD tables)
+│   └── easybus_db.sql         # MySQL / phpMyAdmin schema & sample data (8 ERD tables)
 └── src/
     └── com/easybus/
         ├── Main.java          # Entry point to test ERD entity models & DB connection
-        ├── model/             # 7 ERD entity classes (Passenger, Booking, Driver, Trip, Bus, Seat, Route)
+        ├── model/             # 8 ERD entity classes (Admin, Booking, Bus, Driver, Passenger, Route, Seat, Trip)
         ├── servlet/           # 4 Servlets (PassengerServlet, ScheduleServlet, BookingServlet, FleetServlet)
         └── util/
-            └── DBConnection.java  # JDBC helper for XAMPP MySQL
+            ├── DBConnection.java  # JDBC helper for XAMPP MySQL
+            ├── HtmlUtil.java      # HTML escaping and time formatting helpers
+            └── PasswordUtil.java  # SHA-256 password hashing and verification helper
 ```
 
 ## Database Setup (XAMPP / MySQL)

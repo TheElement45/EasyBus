@@ -1,5 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.*, com.easybus.model.Booking, com.easybus.model.Passenger, com.easybus.util.HtmlUtil" %>
+<%@ page import="java.time.LocalDate, java.util.*, com.easybus.model.Booking, com.easybus.model.Passenger, com.easybus.util.HtmlUtil" %>
 <%
     Passenger loggedPassenger = (Passenger) session.getAttribute("loggedPassenger");
     if (loggedPassenger == null) {
@@ -51,6 +51,8 @@
             <p class="record-feedback no-print" role="status"><i class="fa-solid fa-circle-check mr-2"></i>Your seat reservation has been saved. Click <strong>View E-Ticket</strong> on your booking card to view or print it.</p>
         <% } else if ("1".equals(cancelled)) { %>
             <p class="record-feedback no-print" role="status"><i class="fa-solid fa-circle-check mr-2"></i>Booking cancelled and your seat has been released back to Available.</p>
+        <% } else if ("cannotCancel".equals(error)) { %>
+            <p class="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300 no-print" role="alert"><i class="fa-solid fa-circle-exclamation mr-2"></i>Completed, already-cancelled, or past-date bookings cannot be cancelled.</p>
         <% } else if ("db".equals(error)) { %>
             <p class="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300 no-print"><i class="fa-solid fa-circle-exclamation mr-2"></i>Database update failed. Please check XAMPP MySQL.</p>
         <% } %>
@@ -80,6 +82,13 @@
                         statusModifier = "is-cancelled";
                     }
                     String tripDateStr = b.getTripDate() != null ? b.getTripDate() : b.getBookingDate();
+                    boolean isPastTrip = false;
+                    if (tripDateStr != null && !tripDateStr.trim().isEmpty()) {
+                        try {
+                            isPastTrip = LocalDate.parse(tripDateStr.trim()).isBefore(LocalDate.now());
+                        } catch (Exception ignored) {
+                        }
+                    }
                     String timeRangeStr = HtmlUtil.formatTime(b.getDepartureTime()) + " – " + HtmlUtil.formatTime(b.getArrivalTime());
                     String payMethodStr = b.getPaymentMethod() != null ? b.getPaymentMethod() : "FPX Online Banking";
                 %>
@@ -126,7 +135,7 @@
                             <i class="fa-solid fa-location-dot text-amber-400"></i>
                             <span>Track Bus</span>
                         </a>
-                        <% if (!isCancelled && !isCompleted) { %>
+                        <% if (!isCancelled && !isCompleted && !isPastTrip) { %>
                             <button type="button"
                                     data-confirm-trigger
                                     data-kicker="My Bookings"
